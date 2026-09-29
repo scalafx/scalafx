@@ -47,13 +47,21 @@ lazy val scalafxProject = (project in file("."))
     publishArtifact := false,
     publish / skip  := true
   )
-  .aggregate(scalafx, scalafxDemos)
+  .aggregate(scalafx, scalafxIncubator, scalafxDemos)
 
 // ScalaFX project
 lazy val scalafx = (project in file("scalafx")).settings(
   name        := "scalafx",
   description := "The ScalaFX framework"
 )
+
+// ScalaFX Incubator project, wrappers for JavaFX incubator modules, like `jfx.incubator.richtext`.
+// Separate artifact, so the core ScalaFX does not depend on the JavaFX incubator modules.
+lazy val scalafxIncubator = (project in file("scalafx-incubator")).settings(
+  name        := "scalafx-incubator",
+  description := "The ScalaFX wrappers for JavaFX incubator modules",
+  libraryDependencies ++= javafxIncubatorModules
+).dependsOn(scalafx % "compile;test->test")
 
 // ScalaFX Demos project
 lazy val scalafxDemos = (project in file("scalafx-demos")).settings(
@@ -65,7 +73,7 @@ lazy val scalafxDemos = (project in file("scalafx-demos")).settings(
   ),
   publishArtifact := false,
   publish / skip  := true
-).dependsOn(scalafx % "compile;test->test")
+).dependsOn(scalafx % "compile;test->test", scalafxIncubator)
 
 val Scala2_12 = "2.12.21"
 val Scala2_13 = "2.13.18"
@@ -75,6 +83,10 @@ val Scala3_3  = "3.3.8"
 lazy val javafxModules =
   Seq("base", "controls", "fxml", "graphics", "media", "swing", "web")
     .map(m => "org.openjfx" % s"javafx-$m" % javaFXVersion)
+// JavaFX incubator modules, `jfx-incubator-richtext` depends on `jfx-incubator-input`
+lazy val javafxIncubatorModules =
+  Seq("input", "richtext")
+    .map(m => "org.openjfx" % s"jfx-incubator-$m" % javaFXVersion)
 lazy val scalaTestLib = "org.scalatest" %% "scalatest" % "3.2.20"
 
 // Settings shared by all projects, applied as bare settings at the top of this file
@@ -101,7 +113,7 @@ lazy val scalafxSettings = Seq(
             "-doc-root-content",
             s"${baseDirectory.value}/src/main/scala/root-doc.creole",
             "-doc-source-url",
-            s"https://github.com/scalafx/scalafx/tree/$versionTagDir/scalafx/€{FILE_PATH}.scala",
+            s"https://github.com/scalafx/scalafx/tree/$versionTagDir/${baseDirectory.value.getName}/€{FILE_PATH}.scala",
             "-doc-footer",
             s"ScalaFX API v.$scalafxVersion"
           ) ++

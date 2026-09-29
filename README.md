@@ -96,6 +96,20 @@ application {
 
 A complete sample Gradle project can ge found in [ScalaFX-Hello-World-Gradle](https://github.com/scalafx/ScalaFX-Hello-World-Gradle).
 
+### ScalaFX Incubator
+
+ScalaFX wrappers for JavaFX incubator modules, like `RichTextArea` and `CodeArea` from `jfx.incubator.richtext`,
+are published as a separate artifact `scalafx-incubator`. The core `scalafx` artifact does not depend on it.
+
+```scala
+libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R39"
+```
+
+Incubator implicit conversions are not included in `scalafx.Includes`, import them explicitly with
+`import scalafx.incubator.scene.control.richtext.RichTextIncludes.*`. Note that JavaFX incubator features are not
+final, their API may change in future releases. See [scalafx-incubator/README.md](scalafx-incubator/README.md) for
+details and an example.
+
 
 ### What is in the version number
 
@@ -175,6 +189,7 @@ The current project directory structure:
     ./notes
     ./project
     ./scalafx
+    ./scalafx-incubator
     ./scalafx-demos
 
 Where `.` is the root folder of the project.
@@ -182,6 +197,8 @@ Where `.` is the root folder of the project.
 The `notes` folder contains release notes for past releases.
 
 The `scalafx` folder is the sub-project for the ScalaFX Framework.
+
+The `scalafx-incubator` folder is the sub-project for ScalaFX wrappers of JavaFX incubator modules.
 
 The `scalafx-demos` is the sub-project for the ScalaFX Framework Demonstrations, some are a bit out of date, help needed here :).
 
