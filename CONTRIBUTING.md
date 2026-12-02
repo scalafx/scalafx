@@ -132,7 +132,7 @@ Note that [JavaFX 27 requires Java **25 or later**][JavaFX 27]. ...
 
 The JavaFX version has to match the release version, `27` for `27.0.0-R39`.
 The minimum Java version is given in the JavaFX release highlights, for instance https://openjfx.io/highlights/27/.
-The release uses these versions to update `README.md`.
+The release uses these versions to update `README.md` and `scalafx-incubator/README.md`.
 The notes are also the description of the GitHub release, see [Complete the release](#complete-the-release).
 
 ### For a new JavaFX major version
@@ -194,6 +194,8 @@ Actions performed by the `release` command:
 7. Updates `README.md`: the ScalaFX version in snippets, JavaFX and JDK versions in the Mill and Gradle snippets
    and in the Quick Start text, and the compatibility table. For the same JavaFX major version, the table row
    is updated, for a new JavaFX major version, a row is added.
+   Updates `scalafx-incubator/README.md`: the release version of the `scalafx-incubator` dependency, snapshot versions
+   (set to the next development version), and JavaFX and Java versions in the requirement sentence.
 8. Prints git commands that complete the release, with the actual versions, tag, and remote names.
 
 ### Complete the release
@@ -240,7 +242,8 @@ which step failed, why, and what has to be done before running the release again
 [error]   Fix the problem and run the release again.
 ```
 
-`sbt release` does not change git, a failure leaves only uncommitted changes to `version.sbt` (and `README.md`).
+`sbt release` does not change git, a failure leaves only uncommitted changes to `version.sbt` (and `README.md`,
+`scalafx-incubator/README.md`).
 
 1. If the Central Portal validation failed, the error message contains the deployment ID,
    `deployment <deploymentId> failed with validation errors`. Drop the failed deployment:
@@ -249,7 +252,7 @@ which step failed, why, and what has to be done before running the release again
    ```
 2. Revert the uncommitted changes:
    ```shell
-   git checkout -- version.sbt README.md
+   git checkout -- version.sbt README.md scalafx-incubator/README.md
    ```
 3. Fix the problem and run `sbt release` again.
 

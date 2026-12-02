@@ -27,7 +27,10 @@
 
 import scala.util.matching.Regex
 
-/** Updates ScalaFX, JavaFX, and JDK version numbers shown in README.md, used by the release process. */
+/**
+ * Updates ScalaFX, JavaFX, and JDK version numbers shown in README.md and scalafx-incubator/README.md,
+ * used by the release process.
+ */
 object ReadmeVersions {
 
   private val CurrentVersion = """%% "scalafx" % "(\d+\.\d+\.\d+-R\d+)"""".r
@@ -78,6 +81,45 @@ object ReadmeVersions {
     (updated, current)
   }
 
+  private val IncubatorVersion = """%% "scalafx-incubator" % "(\d+\.\d+\.\d+-R\d+)"""".r
+
+  private val SnapshotVersion = """\d+\.\d+\.\d+-R\d+-SNAPSHOT""".r
+
+  private val IncubatorRequirement =
+    """ScalaFX Incubator \d+ requires Java \d+ or newer \(a JavaFX \d+ requirement\)""".r
+
+  /**
+   * Updates versions in the incubator README, `scalafx-incubator/README.md`:
+   *  - the release version shown in the `scalafx-incubator` dependency, everywhere in the text,
+   *  - snapshot versions, set to `nextVersion`,
+   *  - the JavaFX and minimum Java versions in the requirement sentence.
+   *
+   * @return updated text and the version that was replaced.
+   */
+  def updateIncubator(text: String,
+                      newVersion: String,
+                      nextVersion: String,
+                      notes: ReleaseNotes.Info
+                     ): (String, String) = {
+    val current =
+      IncubatorVersion
+        .findFirstMatchIn(text)
+        .map(_.group(1))
+        .getOrElse(sys.error("Cannot find the current ScalaFX version in scalafx-incubator/README.md"))
+    if (IncubatorRequirement.findFirstIn(text).isEmpty)
+      sys.error("Cannot find the requirement sentence in scalafx-incubator/README.md")
+    val withSnapshots = SnapshotVersion.replaceAllIn(text, Regex.quoteReplacement(nextVersion))
+    val withRelease = (Regex.quote(current) + "(?!-SNAPSHOT)").r
+      .replaceAllIn(withSnapshots, Regex.quoteReplacement(newVersion))
+    val updated = IncubatorRequirement.replaceAllIn(
+      withRelease,
+      Regex.quoteReplacement(
+        s"ScalaFX Incubator ${notes.javaFx} requires Java ${notes.minJdk} or newer (a JavaFX ${notes.javaFx} requirement)"
+      )
+    )
+    (updated, current)
+  }
+
   // JavaFX and JDK versions in Mill and Gradle snippets, the first group is the text before the version number
   private def updateSnippet(line: String, notes: ReleaseNotes.Info): String = Seq(
     """(def jvmId = "[^:"]+:)\d+""".r                 -> notes.minJdk,
@@ -93,7 +135,9 @@ object ReadmeVersions {
   private def updateTableRow(row: String, newVersion: String, notes: ReleaseNotes.Info): String = {
     val cells  = row.split("\\|", -1)
     val values = Seq(s"`$newVersion`", notes.javaFx, notes.minJdk)
-    values.zipWithIndex.foreach { case (value, i) => cells(i + 1) = s" $value ".padTo(cells(i + 1).length, ' ') }
+    values
+      .zipWithIndex
+      .foreach { case (value, i) => cells(i + 1) = s" $value ".padTo(cells(i + 1).length, ' ') }
     cells.mkString("|")
   }
 }

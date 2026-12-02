@@ -120,16 +120,27 @@ object ReleaseSteps {
     st
   }
 
-  /** Updates ScalaFX, JavaFX, and JDK versions in README.md, the change is committed manually. */
+  /**
+   * Updates ScalaFX, JavaFX, and JDK versions in README.md and scalafx-incubator/README.md,
+   * the change is committed manually.
+   */
   val updateReadme: ReleaseStep = ReleaseStep { st =>
-    val releaseVersion = versions(st)._1
-    val readme         = baseDir(st) / "README.md"
+    val (releaseVersion, nextVersion) = versions(st)
+    val readme = baseDir(st) / "README.md"
+    val incubatorReadme = baseDir(st) / "scalafx-incubator" / "README.md"
     logErrors(st) {
-      val notes               = ReleaseNotes.read(baseDir(st), releaseVersion)
+      val notes = ReleaseNotes.read(baseDir(st), releaseVersion)
+      // Compute both updates before writing, so an error does not leave one README updated
       val (updated, previous) = ReadmeVersions.update(IO.read(readme), releaseVersion, notes)
+      val (incubatorUpdated, incubatorPrevious) =
+        ReadmeVersions.updateIncubator(IO.read(incubatorReadme), releaseVersion, nextVersion, notes)
       IO.write(readme, updated)
+      IO.write(incubatorReadme, incubatorUpdated)
       st.log.info(
         s"README.md: ScalaFX $previous -> $releaseVersion, JavaFX ${notes.javaFx}, minimum JDK ${notes.minJdk}"
+      )
+      st.log.info(
+        s"scalafx-incubator/README.md: ScalaFX $incubatorPrevious -> $releaseVersion, snapshots -> $nextVersion"
       )
     }
     st

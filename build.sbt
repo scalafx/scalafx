@@ -111,7 +111,7 @@ lazy val scalafxDemos = (project in file("scalafx-demos")).settings(
 
 // ScalaFX Incubator Demos project, Scala 3 only, like ScalaFX Incubator
 lazy val scalafxIncubatorDemos = (project in file("scalafx-incubator-demos")).settings(
-  name               := "scalafx-incubator-demos",
+  name := "scalafx-incubator-demos",
   description := "The ScalaFX Incubator demonstrations",
   javaOptions ++= Seq(
     "-Xmx512M",

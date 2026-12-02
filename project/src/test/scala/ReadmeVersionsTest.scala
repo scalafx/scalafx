@@ -125,4 +125,62 @@ class ReadmeVersionsTest extends AnyFlatSpec with Matchers {
     updated should include("""    version = "28"""")
     updated should include("| `28.0.0-R40`              | 28      | 26          |")
   }
+
+  private val incubatorRequirement =
+    "ScalaFX Incubator 27 requires Java 25 or newer (a JavaFX 27 requirement) and Scala 3.3 LTS or newer."
+
+  private val incubatorReadme =
+    s"""$incubatorRequirement
+       |```scala
+       |libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R40"
+       |```
+       |Snapshot builds, for instance, `27.0.0-R40-SNAPSHOT`, are published.
+       |```scala
+       |libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R40-SNAPSHOT"
+       |```
+       |""".stripMargin
+
+  "updateIncubator" should "replace the release version and set snapshots to the next version" in {
+    val (updated, previous) =
+      ReadmeVersions.updateIncubator(incubatorReadme, "27.0.1-R41", "27.0.1-R42-SNAPSHOT", javaFx27)
+    previous shouldBe "27.0.0-R40"
+    updated shouldBe
+      incubatorReadme
+        .replace("27.0.0-R40-SNAPSHOT", "27.0.1-R42-SNAPSHOT")
+        .replace("% \"27.0.0-R40\"", "% \"27.0.1-R41\"")
+  }
+
+  it should "update the JavaFX and Java versions in the requirement" in {
+    val (updated, _) = ReadmeVersions.updateIncubator(incubatorReadme, "28.0.0-R41", "28.0.0-R42-SNAPSHOT", javaFx28)
+    updated should include(
+      "ScalaFX Incubator 28 requires Java 26 or newer (a JavaFX 28 requirement) and Scala 3.3 LTS or newer."
+    )
+    updated should include("% \"28.0.0-R41\"")
+    updated should include("% \"28.0.0-R42-SNAPSHOT\"")
+    updated should not include "27.0.0-R40"
+  }
+
+  it should "fail if the current version cannot be found" in {
+    an[RuntimeException] should be thrownBy
+      ReadmeVersions.updateIncubator(incubatorRequirement, "27.0.1-R41", "27.0.1-R42-SNAPSHOT", javaFx27)
+  }
+
+  it should "fail if the requirement sentence cannot be found" in {
+    an[RuntimeException] should be thrownBy ReadmeVersions.updateIncubator(
+      incubatorReadme.replace(incubatorRequirement, "Requires Java 25."),
+      "27.0.1-R41",
+      "27.0.1-R42-SNAPSHOT",
+      javaFx27
+    )
+  }
+
+  "the actual scalafx-incubator/README.md" should "be updated for a new JavaFX major" in {
+    val text = scala.io.Source.fromFile(TestFiles("scalafx-incubator/README.md"), "UTF-8").mkString
+    val (updated, _) = ReadmeVersions.updateIncubator(text, "28.0.0-R41", "28.0.0-R42-SNAPSHOT", javaFx28)
+    updated should include("ScalaFX Incubator 28 requires Java 26 or newer (a JavaFX 28 requirement)")
+    updated should include(""""scalafx-incubator" % "28.0.0-R41"""")
+    updated should include(""""scalafx-incubator" % "28.0.0-R42-SNAPSHOT"""")
+    updated should include("for instance, `28.0.0-R42-SNAPSHOT`")
+    updated should not include "27.0.0-R"
+  }
 }
