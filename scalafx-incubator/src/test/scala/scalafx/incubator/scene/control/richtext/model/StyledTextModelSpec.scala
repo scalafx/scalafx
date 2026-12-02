@@ -27,10 +27,10 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
-import scalafx.incubator.scene.control.richtext.model.*
-import scalafx.incubator.scene.control.richtext.*
+import org.scalatest.matchers.should.Matchers.*
+import scalafx.incubator.scene.control.richtext.TextPos
+import scalafx.scene.input.DataFormat
 import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}
 
 class StyledTextModelSpec
@@ -43,4 +43,27 @@ class StyledTextModelSpec
   override protected def getScalaClassInstance: StyledTextModel = new StyledTextModel(getJavaClassInstance)
 
   override protected def getJavaClassInstance: jfxirm.StyledTextModel = new jfxirm.RichTextModel
+
+  it should "notify about content changes with ScalaFX `ContentChange`" in {
+    val model        = new RichTextModel()
+    var changes      = List.empty[ContentChange]
+    val subscription = model.onContentChange(change => changes = change :: changes)
+    model.replace(null, TextPos.Zero, TextPos.Zero, "Hello\nWorld")
+    changes should have size 1
+    changes.head.isEdit should be(true)
+    changes.head.start should be(TextPos.Zero)
+    changes.head.linesAdded should be(1)
+    model.applyStyle(TextPos.Zero, TextPos.ofLeading(0, 5), StyleAttributeMap.of(StyleAttributeMap.Bold, true), true)
+    changes should have size 2
+    changes.head.isEdit should be(false)
+    subscription.cancel()
+    model.replace(null, TextPos.Zero, TextPos.Zero, "!")
+    changes should have size 2
+  }
+
+  it should "return supported data formats as ScalaFX `DataFormat`" in {
+    val formats: Seq[DataFormat] = new RichTextModel().supportedDataFormats(true)
+    formats should not be empty
+    formats.map(_.delegate) should contain(javafx.scene.input.DataFormat.PLAIN_TEXT)
+  }
 }

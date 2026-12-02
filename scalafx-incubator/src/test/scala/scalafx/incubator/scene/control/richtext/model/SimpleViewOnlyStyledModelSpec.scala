@@ -27,10 +27,10 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
-import scalafx.incubator.scene.control.richtext.model.*
-import scalafx.incubator.scene.control.richtext.*
+import org.scalatest.matchers.should.Matchers.*
+import scalafx.scene.control.Button
+import scalafx.scene.layout.Region
 import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}
 
 class SimpleViewOnlyStyledModelSpec
@@ -44,4 +44,20 @@ class SimpleViewOnlyStyledModelSpec
     new SimpleViewOnlyStyledModel(getJavaClassInstance)
 
   override protected def getJavaClassInstance: jfxirm.SimpleViewOnlyStyledModel = new jfxirm.SimpleViewOnlyStyledModel
+
+  it should "add ScalaFX inline nodes and region paragraphs" in {
+    val model = new SimpleViewOnlyStyledModel()
+      .addSegment("Press ")
+      .addNodeSegment(() => new Button("OK"))
+      .nl()
+      .addParagraph(() => new Region { prefHeight = 20 })
+    // `nl()` leaves an empty paragraph, `addParagraph` appends the region paragraph after it
+    model.size should be(3)
+    model.paragraph(1).segmentCount should be(0)
+    val inline = model.paragraph(0).segment(1)
+    inline.segmentType should be(StyledSegment.Type.InlineNode)
+    inline.inlineNodeGenerator.map(_().delegate).get shouldBe a[javafx.scene.control.Button]
+    val region = model.paragraph(2).paragraphRegion.map(_().delegate).get
+    region.getPrefHeight should be(20.0)
+  }
 }

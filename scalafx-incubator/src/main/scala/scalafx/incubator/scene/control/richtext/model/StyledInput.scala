@@ -57,7 +57,7 @@ object StyledInput {
    * @param text  the source text
    * @param attrs the source style attributes
    */
-  def of(text: String, attrs: jfxirm.StyleAttributeMap): StyledInput =
+  def of(text: String, attrs: StyleAttributeMap): StyledInput =
     new StyledInput(jfxirm.StyledInput.of(text, attrs))
 }
 

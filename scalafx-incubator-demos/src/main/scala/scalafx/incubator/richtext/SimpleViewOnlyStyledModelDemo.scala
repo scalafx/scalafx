@@ -27,8 +27,6 @@
 
 package scalafx.incubator.richtext
 
-import javafx.scene as jfxs
-import javafx.scene.layout as jfxsl
 import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
@@ -107,13 +105,13 @@ object SimpleViewOnlyStyledModelDemo extends JFXApp3 {
       .addSegment("Embedded nodes", heading)
       .nl()
       .addSegment("An inline button: ")
-      .addNodeSegment(() => new Button("Click me") { onAction = _ => println("Button clicked") }: jfxs.Node)
+      .addNodeSegment(() => new Button("Click me") { onAction = _ => println("Button clicked") })
       .nl()
       .addParagraph(() =>
         new Region {
           prefHeight = 20
           style = "-fx-background-color: linear-gradient(to right, lightblue, darkblue);"
-        }: jfxsl.Region
+        }
       )
 
     stage = new PrimaryStage {

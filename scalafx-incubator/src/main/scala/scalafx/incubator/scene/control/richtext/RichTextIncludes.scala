@@ -117,6 +117,9 @@ trait RichTextIncludes {
   implicit def jfxStyleAttributeMapBuilder2sfx(v: jfxirm.StyleAttributeMap.Builder): StyleAttributeMap.Builder =
     StyleAttributeMap.Builder.jfxStyleAttributeMapBuilder2sfx(v)
 
+  /** Converts a JavaFX `ContentChange` instance to its ScalaFX counterpart. */
+  implicit def jfxContentChange2sfx(v: jfxirm.ContentChange): ContentChange = ContentChange.jfxContentChange2sfx(v)
+
   /** Converts a JavaFX `StyledInput` instance to its ScalaFX counterpart. */
   implicit def jfxStyledInput2sfx(v: jfxirm.StyledInput): StyledInput = StyledInput.jfxStyledInput2sfx(v)
 

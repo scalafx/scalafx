@@ -46,10 +46,10 @@ class SyntaxDecoratorSpec
 
   it should "decorate CodeTextModel paragraphs" in {
     val bold      = StyleAttributeMap.of(StyleAttributeMap.Bold, true)
-    var changes   = 0
+    var changes   = List.empty[SyntaxDecorator.Change]
     val decorator = SyntaxDecorator(
       (model, index) => RichParagraph.builder().addSegment(model.plainText(index), bold).build(),
-      (_, _, _, _, _, _) => changes += 1
+      change => changes = change :: changes
     )
 
     val model = new CodeTextModel()
@@ -59,6 +59,11 @@ class SyntaxDecoratorSpec
     val paragraph = model.paragraph(0)
     paragraph.plainText should be("val x = 1")
     paragraph.segment(0).styleAttributeMap(null).exists(_.isBold) should be(true)
-    changes should be > 0
+    changes should not be empty
+    val change = changes.head
+    change.model.delegate should be theSameInstanceAs model.delegate
+    change.start should be(TextPos.Zero)
+    change.charsTop should be(9)
+    change.linesAdded should be(0)
   }
 }

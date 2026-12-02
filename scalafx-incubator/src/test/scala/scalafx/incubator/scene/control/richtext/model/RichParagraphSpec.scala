@@ -29,15 +29,20 @@ package scalafx.incubator.scene.control.richtext.model
 
 import jfx.incubator.scene.control.richtext.model as jfxirm
 import org.scalatest.matchers.should.Matchers.*
+import scalafx.scene.control.{Button, Label}
+import scalafx.scene.layout.StackPane
 import scalafx.scene.paint.Color
-import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}
+import scalafx.testutil.{CompareStaticMethodsByName, RunOnApplicationThread, SimpleSFXDelegateSpec}
 
 class RichParagraphSpec
     extends SimpleSFXDelegateSpec[jfxirm.RichParagraph, RichParagraph](
       classOf[jfxirm.RichParagraph],
       classOf[RichParagraph]
     )
-    with RunOnApplicationThread {
+    with RunOnApplicationThread
+    with CompareStaticMethodsByName {
+
+  // `RichParagraph.of` takes a ScalaFX region generator, `() => Region`, not a JavaFX `Supplier`.
 
   override protected def getScalaClassInstance: RichParagraph = new RichParagraph(getJavaClassInstance)
 
@@ -59,5 +64,34 @@ class RichParagraphSpec
     paragraph.segmentCount should be(3)
     paragraph.segment(0).segmentType should be(StyledSegment.Type.Text)
     paragraph.paragraphAttributes.flatMap(_.spaceAbove) should be(Some(5.0))
+  }
+
+  it should "be created from a ScalaFX region generator" in {
+    val paragraph = RichParagraph.of(() => new StackPane { children = Label("Region") })
+    // JavaFX represents a region paragraph by the generator only, it has no segments
+    paragraph.segmentCount should be(0)
+    val generator = paragraph.paragraphRegion.get
+    val region1   = generator()
+    val region2   = generator()
+    region1.delegate shouldBe a[javafx.scene.layout.StackPane]
+    region1.delegate should not be theSameInstanceAs(region2.delegate)
+  }
+
+  it should "have no region generator for text paragraphs" in {
+    RichParagraph.builder().addSegment("text").build().paragraphRegion should be(None)
+  }
+
+  it should "add inline ScalaFX nodes with the builder" in {
+    val italic    = StyleAttributeMap.of(StyleAttributeMap.Italic, true)
+    val paragraph = RichParagraph.builder()
+      .addSegment("Press ")
+      .addInlineNode(() => new Button("OK"))
+      .addInlineNode(() => new Label("!"), italic)
+      .build()
+    paragraph.segmentCount should be(3)
+    val button = paragraph.segment(1)
+    button.segmentType should be(StyledSegment.Type.InlineNode)
+    button.inlineNodeGenerator.map(_().delegate).get shouldBe a[javafx.scene.control.Button]
+    paragraph.segment(2).styleAttributeMap(null) should be(Some(italic))
   }
 }

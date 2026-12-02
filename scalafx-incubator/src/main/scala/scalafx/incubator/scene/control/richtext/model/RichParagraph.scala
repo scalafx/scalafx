@@ -27,14 +27,13 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import javafx.scene as jfxs
-import javafx.scene.layout as jfxsl
 import jfx.incubator.scene.control.richtext.model as jfxirm
 import scalafx.CoreIncludes.*
 import scalafx.delegate.SFXDelegate
+import scalafx.scene.layout.Region
 import scalafx.scene.paint.Color
+import scalafx.scene.Node
 
-import java.util.function.Supplier
 import scala.language.implicitConversions
 
 object RichParagraph {
@@ -48,10 +47,15 @@ object RichParagraph {
   /**
    * Creates a paragraph consisting of a single region.
    *
-   * @param paragraphGenerator the content generator, must not cache or keep reference to the created region
+   * {{{
+   *   RichParagraph.of(() => new StackPane { children = Label("Region paragraph") })
+   * }}}
+   *
+   * @param paragraphGenerator the content generator, it is called each time the region is needed,
+   *                           so it has to create a new region every time
    */
-  def of(paragraphGenerator: Supplier[jfxsl.Region]): RichParagraph =
-    new RichParagraph(jfxirm.RichParagraph.of(paragraphGenerator))
+  def of(paragraphGenerator: () => Region): RichParagraph =
+    new RichParagraph(jfxirm.RichParagraph.of(StyledSegment.supplier(paragraphGenerator)))
 
   /**
    * Creates a new builder for immutable `RichParagraph`s.
@@ -183,20 +187,18 @@ object RichParagraph {
     }
 
     /**
-     * Adds an inline node.
-     *
-     * @param generator the code creating the node, must not cache or keep reference to the created node
-     */
-    def addInlineNode(generator: Supplier[jfxs.Node]): Builder = { delegate.addInlineNode(generator); this }
-
-    /**
      * Adds an inline node with the specified styles.
      *
-     * @param generator the code creating the node, must not cache or keep reference to the created node
+     * {{{
+     *   RichParagraph.builder().addSegment("Press ").addInlineNode(() => new Button("OK")).build()
+     * }}}
+     *
+     * @param generator the code creating the node, it is called each time the node is needed,
+     *                  so it has to create a new node every time
      * @param attrs     the segment styles
      */
-    def addInlineNode(generator: Supplier[jfxs.Node], attrs: StyleAttributeMap): Builder = {
-      delegate.addInlineNode(generator, attrs); this
+    def addInlineNode(generator: () => Node, attrs: StyleAttributeMap = StyleAttributeMap.Empty): Builder = {
+      delegate.addInlineNode(StyledSegment.supplier(generator), attrs); this
     }
 
     /**
@@ -233,8 +235,9 @@ object RichParagraph {
  */
 class RichParagraph(override val delegate: jfxirm.RichParagraph) extends SFXDelegate[jfxirm.RichParagraph] {
 
-  /** The generator of the paragraph region, non-null when the paragraph is represented by a single region. */
-  def paragraphRegion: Supplier[jfxsl.Region] = delegate.getParagraphRegion
+  /** The generator of the paragraph region, defined when the paragraph is represented by a single region. */
+  def paragraphRegion: Option[() => Region] =
+    Option(delegate.getParagraphRegion).map(g => () => jfxRegion2sfx(g.get))
 
   /** The plain text of this paragraph, or `null`. */
   def plainText: String = delegate.getPlainText

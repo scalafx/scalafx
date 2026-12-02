@@ -27,15 +27,14 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import javafx.scene as jfxs
-import javafx.scene.layout as jfxsl
 import jfx.incubator.scene.control.richtext.model as jfxirm
 import scalafx.CoreIncludes.*
 import scalafx.delegate.SFXDelegate
+import scalafx.scene.layout.Region
 import scalafx.scene.paint.Color
+import scalafx.scene.Node
 
 import java.io.InputStream
-import java.util.function.Supplier
 import scala.language.implicitConversions
 
 object SimpleViewOnlyStyledModel {
@@ -182,19 +181,21 @@ class SimpleViewOnlyStyledModel(
   /**
    * Adds a paragraph containing a region.
    *
-   * @param generator the supplier of the paragraph content, must not cache or keep reference to the created region
+   * @param generator the code creating the paragraph content, it is called each time the region is needed,
+   *                  so it has to create a new region every time
    */
-  def addParagraph(generator: Supplier[jfxsl.Region]): SimpleViewOnlyStyledModel = {
-    delegate.addParagraph(generator); this
+  def addParagraph(generator: () => Region): SimpleViewOnlyStyledModel = {
+    delegate.addParagraph(StyledSegment.supplier(generator)); this
   }
 
   /**
    * Adds an inline node to the last paragraph.
    *
-   * @param generator the supplier of the embedded node, must not cache or keep reference to the created node
+   * @param generator the code creating the embedded node, it is called each time the node is needed,
+   *                  so it has to create a new node every time
    */
-  def addNodeSegment(generator: Supplier[jfxs.Node]): SimpleViewOnlyStyledModel = {
-    delegate.addNodeSegment(generator); this
+  def addNodeSegment(generator: () => Node): SimpleViewOnlyStyledModel = {
+    delegate.addNodeSegment(StyledSegment.supplier(generator)); this
   }
 
   /** Adds a new paragraph, as if inserting a newline symbol into the text. */

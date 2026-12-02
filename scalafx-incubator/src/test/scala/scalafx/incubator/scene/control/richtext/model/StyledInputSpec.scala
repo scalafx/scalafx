@@ -27,17 +27,27 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
-import scalafx.incubator.scene.control.richtext.model.*
-import scalafx.incubator.scene.control.richtext.*
-import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}
+import org.scalatest.matchers.should.Matchers.*
+import scalafx.testutil.{CompareStaticMethodsByName, RunOnApplicationThread, SimpleSFXDelegateSpec}
 
 class StyledInputSpec
     extends SimpleSFXDelegateSpec[jfxirm.StyledInput, StyledInput](classOf[jfxirm.StyledInput], classOf[StyledInput])
-    with RunOnApplicationThread {
+    with RunOnApplicationThread
+    with CompareStaticMethodsByName {
+
+  // `StyledInput.of` takes a ScalaFX `StyleAttributeMap`, not a JavaFX one.
 
   override protected def getScalaClassInstance: StyledInput = new StyledInput(getJavaClassInstance)
 
   override protected def getJavaClassInstance: jfxirm.StyledInput = jfxirm.StyledInput.of("text")
+
+  it should "create input with ScalaFX style attributes" in {
+    val bold  = StyleAttributeMap.of(StyleAttributeMap.Bold, true)
+    val input = StyledInput.of("Hello", bold)
+    val model = new RichTextModel()
+    model.replace(null, model.documentEnd, model.documentEnd, input)
+    model.plainText(0) should be("Hello")
+    model.paragraph(0).segment(0).styleAttributeMap(null) should be(Some(bold))
+  }
 }

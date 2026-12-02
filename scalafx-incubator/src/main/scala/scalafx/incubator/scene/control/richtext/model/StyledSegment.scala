@@ -120,7 +120,7 @@ object StyledSegment {
     new StyledSegment(jfxirm.StyledSegment.ofParagraphAttributes(attrs))
 
   /** JavaFX `Supplier` of the delegate of a ScalaFX node created by `generator`. */
-  private def supplier[J <: AnyRef](generator: () => SFXDelegate[J]): Supplier[J] = () => {
+  private[model] def supplier[J <: AnyRef](generator: () => SFXDelegate[J]): Supplier[J] = () => {
     val node = generator()
     if (node != null) node.delegate else null.asInstanceOf[J]
   }

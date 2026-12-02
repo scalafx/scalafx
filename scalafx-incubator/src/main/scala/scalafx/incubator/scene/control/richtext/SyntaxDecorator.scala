@@ -57,14 +57,13 @@ object SyntaxDecorator {
    *
    * @param paragraphFactory creates a `RichParagraph` for the paragraph with the given index in the model.
    *                         Called by the model when the paragraph needs to be rendered.
-   * @param onChange         called when the text in the model changes, with parameters: model, start of the change,
-   *                         end of the change, characters added at the top, lines added, characters added at the
-   *                         bottom. By default does nothing.
+   * @param onChange         called when the text in the model changes, see [[SyntaxDecorator.Change]].
+   *                         By default does nothing.
    * @return new syntax decorator
    */
   def apply(
     paragraphFactory: (CodeTextModel, Int) => RichParagraph,
-    onChange: (CodeTextModel, TextPos, TextPos, Int, Int, Int) => Unit = (_, _, _, _, _, _) => ()
+    onChange: Change => Unit = _ => ()
   ): SyntaxDecorator = new SyntaxDecorator(new jfxir.SyntaxDecorator {
     override def createRichParagraph(model: jfxirm.CodeTextModel, index: Int): jfxirm.RichParagraph =
       paragraphFactory(new CodeTextModel(model), index).delegate
@@ -77,8 +76,41 @@ object SyntaxDecorator {
       linesAdded: Int,
       charsBottom: Int
     ): Unit =
-      onChange(new CodeTextModel(model), new TextPos(start), new TextPos(end), charsTop, linesAdded, charsBottom)
+      onChange(Change(
+        new CodeTextModel(model),
+        new TextPos(start),
+        new TextPos(end),
+        charsTop,
+        linesAdded,
+        charsBottom
+      ))
   })
+
+  /**
+   * A change in the model, passed to the `onChange` function of [[SyntaxDecorator.apply]].
+   *
+   * {{{
+   *   SyntaxDecorator(
+   *     paragraphFactory = (model, index) => highlight(model.plainText(index)),
+   *     onChange = change => if (change.linesAdded > 0) invalidateCache()
+   *   )
+   * }}}
+   *
+   * @param model       the model
+   * @param start       start of the affected range
+   * @param end         end of the affected range
+   * @param charsTop    number of characters added before any added paragraphs
+   * @param linesAdded  number of paragraphs inserted
+   * @param charsBottom number of characters added after any inserted paragraphs
+   */
+  case class Change(
+    model: CodeTextModel,
+    start: TextPos,
+    end: TextPos,
+    charsTop: Int,
+    linesAdded: Int,
+    charsBottom: Int
+  )
 }
 
 /**

@@ -33,7 +33,7 @@ Package `scalafx.incubator.scene.control.richtext.model`:
   * standard attributes have Scala value types, for instance, `StyleAttributeMap.Bold` is `StyleAttribute[Boolean]`
     and `StyleAttributeMap.TextColor` is `StyleAttribute[Color]` (ScalaFX `Color`), values are converted to and from
     JavaFX: `attrs.get(StyleAttributeMap.FontSize)` returns `Option[Double]`
-* `RichParagraph`, `StyledSegment`, `StyledInput`, `ParagraphDirection`, `TabStops`, `EmbeddedImage`
+* `RichParagraph`, `StyledSegment`, `StyledInput`, `ContentChange`, `ParagraphDirection`, `TabStops`, `EmbeddedImage`
 * models: `StyledTextModel`, `RichTextModel`, `BasicTextModel`, `CodeTextModel`, `SimpleViewOnlyStyledModel`
 
 Advanced API, like input maps and key bindings, data format handlers, style handler registry, and skins, is not wrapped

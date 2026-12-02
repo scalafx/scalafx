@@ -27,13 +27,13 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import javafx.scene.input as jfxsi
 import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
 import scalafx.CoreIncludes.*
 import scalafx.beans.property.ReadOnlyBooleanProperty
 import scalafx.delegate.SFXDelegate
 import scalafx.event.subscriptions.Subscription
+import scalafx.scene.input.DataFormat
 import scalafx.incubator.scene.control.richtext.{LineEnding, Marker, TextPos}
 import scalafx.util.JavaConverters.*
 
@@ -100,7 +100,9 @@ class StyledTextModel(override val delegate: jfxirm.StyledTextModel) extends SFX
    * Adds a listener that will be notified about modifications of the model.
    *
    * {{{
-   *   val subscription = model.onContentChange { change => println(s"Changed: $change") }
+   *   val subscription = model.onContentChange { change =>
+   *     if (change.isEdit) println(s"Edited from \${change.start} to \${change.end}")
+   *   }
    *   ...
    *   subscription.cancel()
    * }}}
@@ -108,9 +110,9 @@ class StyledTextModel(override val delegate: jfxirm.StyledTextModel) extends SFX
    * @param op code to execute when the model changes
    * @return subscription that can be used to remove the listener
    */
-  def onContentChange(op: jfxirm.ContentChange => Unit): Subscription = {
+  def onContentChange(op: ContentChange => Unit): Subscription = {
     val listener = new jfxirm.StyledTextModel.Listener {
-      override def onContentChange(ch: jfxirm.ContentChange): Unit = op(ch)
+      override def onContentChange(ch: jfxirm.ContentChange): Unit = op(new ContentChange(ch))
     }
     delegate.addListener(listener)
     new Subscription {
@@ -123,8 +125,8 @@ class StyledTextModel(override val delegate: jfxirm.StyledTextModel) extends SFX
    *
    * @param forExport determines whether the operation is export (true) or import (false)
    */
-  def supportedDataFormats(forExport: Boolean): Seq[jfxsi.DataFormat] =
-    delegate.getSupportedDataFormats(forExport).asScala.toSeq
+  def supportedDataFormats(forExport: Boolean): Seq[DataFormat] =
+    delegate.getSupportedDataFormats(forExport).asScala.map(new DataFormat(_)).toSeq
 
   /** The text position corresponding to the end of the document. */
   def documentEnd: TextPos = new TextPos(delegate.getDocumentEnd)
