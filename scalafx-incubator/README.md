@@ -7,6 +7,10 @@ and `CodeArea` from the JavaFX module `jfx.incubator.richtext`:
 * `RichTextArea` - a control for visualizing and editing rich text that can be styled in a variety of ways.
 * `CodeArea` - an editable text component supporting styling of plain text, for instance, syntax highlighting.
 
+| [RichTextAreaDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/RichTextAreaDemo.scala) | [CodeAreaDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/CodeAreaDemo.scala) | [SimpleViewOnlyStyledModelDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/SimpleViewOnlyStyledModelDemo.scala) |
+|:---:|:---:|:---:|
+| <img src="../docs/images/RichTextArea_Demo.png" alt="RichTextArea demo: a rich text editor with a formatting toolbar and styled text" width="280"> | <img src="../docs/images/CodeArea_Demo.png" alt="CodeArea demo: Scala source code with syntax highlighting and line numbers" width="280"> | <img src="../docs/images/SimpleViewOnlyStyledModel_Demo.png" alt="SimpleViewOnlyStyledModel demo: a read-only document with headings, highlights, bullets, a tab-stop table, and an embedded button" width="280"> |
+
 **Note:** JavaFX incubator features are not final. Their API may change, or be removed, in future JavaFX releases.
 Consequently, the API of ScalaFX Incubator may change in future releases too.
 
@@ -42,7 +46,7 @@ yet. It can be used directly through the JavaFX API, for instance, `RichTextArea
 
 ## Example SBT project
 
-ScalaFX Incubator 27 requires Java 25 or newer (a JavaFX 27 requirement).
+ScalaFX Incubator 27 requires Java 25 or newer (a JavaFX 27 requirement) and Scala 3.3 LTS or newer.
 The `scalafx-incubator` dependency brings in `scalafx` and the JavaFX modules, including the JavaFX incubator modules,
 there is no need to add them explicitly.
 
@@ -57,16 +61,16 @@ src/main/scala/hello/RichTextHello.scala
 `project/build.properties`:
 
 ```
-sbt.version=2.0.9
+sbt.version=2.1.2
 ```
 
 `build.sbt`:
 
 ```scala
 name         := "scalafx-incubator-hello"
-scalaVersion := "3.3.8"
+scalaVersion := "3.3.9"
 
-libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R39"
+libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R40"
 
 // Run the application in a separate JVM
 fork := true
@@ -144,6 +148,21 @@ sbt run
 
 When running, JavaFX prints warnings like `WARNING: Using incubating API from an unnamed module: ...`.
 This is expected, it indicates that an incubator module is being used.
+
+## Development snapshots
+
+Snapshot builds, for instance, `27.0.0-R40-SNAPSHOT`, are published to the
+[Maven Central snapshots repository](https://central.sonatype.com/repository/maven-snapshots/org/scalafx/).
+To try one, add the snapshots resolver and use the snapshot version in `build.sbt`:
+
+```scala
+resolvers += Resolver.sonatypeCentralSnapshots
+
+libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R40-SNAPSHOT"
+```
+
+For other build tools, add `https://central.sonatype.com/repository/maven-snapshots/` as a Maven repository.
+Snapshots change without notice, use them only for testing.
 
 ## More examples
 
