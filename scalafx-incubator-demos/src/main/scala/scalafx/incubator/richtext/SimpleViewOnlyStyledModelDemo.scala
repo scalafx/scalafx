@@ -80,7 +80,7 @@ object SimpleViewOnlyStyledModelDemo extends JFXApp3 {
       // Highlights and wavy underline, offsets are relative to the start of the last paragraph
       .addSegment("Highlighted text and a speling mistake.")
       .highlight(0, 16, Color.Yellow.opacity(0.5))
-      .addWavyUnderline(30, 7, Color.Red)
+      .addWavyUnderline(23, 7, Color.Red)
       .nl(2)
       // Bullets
       .addSegment("Paragraph attributes", heading)
