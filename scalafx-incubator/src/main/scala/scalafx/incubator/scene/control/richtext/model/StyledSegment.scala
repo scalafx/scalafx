@@ -27,12 +27,12 @@
 
 package scalafx.incubator.scene.control.richtext.model
 
-import javafx.scene as jfxs
-import javafx.scene.layout as jfxsl
 import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
 import scalafx.CoreIncludes.*
 import scalafx.delegate.{SFXDelegate, SFXEnumDelegate, SFXEnumDelegateCompanion}
+import scalafx.scene.Node
+import scalafx.scene.layout.Region
 import scalafx.util.JavaConverters.*
 
 import java.util.function.Supplier
@@ -64,7 +64,7 @@ object StyledSegment {
    * @param text  the segment text
    * @param attrs the segment style attributes
    */
-  def of(text: String, attrs: jfxirm.StyleAttributeMap): StyledSegment =
+  def of(text: String, attrs: StyleAttributeMap): StyledSegment =
     new StyledSegment(jfxirm.StyledSegment.of(text, attrs))
 
   /**
@@ -73,16 +73,8 @@ object StyledSegment {
    * @param props the document properties
    * @since JavaFX 27 (incubator)
    */
-  def ofDocumentProperties(props: java.util.Map[String, String]): StyledSegment =
-    new StyledSegment(jfxirm.StyledSegment.ofDocumentProperties(props))
-
-  /**
-   * Creates a `StyledSegment` that contains the document properties.
-   *
-   * @param props the document properties
-   * @since JavaFX 27 (incubator)
-   */
-  def ofDocumentProperties(props: Map[String, String]): StyledSegment = ofDocumentProperties(props.asJava)
+  def ofDocumentProperties(props: Map[String, String]): StyledSegment =
+    new StyledSegment(jfxirm.StyledSegment.ofDocumentProperties(props.asJava))
 
   /**
    * Creates a `StyledSegment` that contains the document version.
@@ -96,30 +88,42 @@ object StyledSegment {
    * Creates a `StyledSegment` which consists of a single inline node with the specified styles.
    *
    * {{{
-   *   StyledSegment.ofInlineNode(() => new Button("OK"), StyleAttributeMap.Empty)
+   *   StyledSegment.ofInlineNode(() => new Button("OK"))
    * }}}
    *
-   * @param generator the code to create a node instance
-   * @param attrs     the segment styles, can be `null`
+   * @param generator the code to create a node instance, it is called each time the node is needed,
+   *                  so it has to create a new node every time
+   * @param attrs     the segment styles
    */
-  def ofInlineNode(generator: Supplier[jfxs.Node], attrs: jfxirm.StyleAttributeMap): StyledSegment =
-    new StyledSegment(jfxirm.StyledSegment.ofInlineNode(generator, attrs))
+  def ofInlineNode(generator: () => Node, attrs: StyleAttributeMap = StyleAttributeMap.Empty): StyledSegment =
+    new StyledSegment(jfxirm.StyledSegment.ofInlineNode(supplier(generator), attrs))
 
   /**
    * Creates a `StyledSegment` for a paragraph that contains a single region.
    *
-   * @param generator the code to create a region instance
+   * {{{
+   *   StyledSegment.ofRegion(() => new StackPane { children = Label("Region paragraph") })
+   * }}}
+   *
+   * @param generator the code to create a region instance, it is called each time the region is needed,
+   *                  so it has to create a new region every time
    */
-  def ofRegion(generator: Supplier[jfxsl.Region]): StyledSegment =
-    new StyledSegment(jfxirm.StyledSegment.ofRegion(generator))
+  def ofRegion(generator: () => Region): StyledSegment =
+    new StyledSegment(jfxirm.StyledSegment.ofRegion(supplier(generator)))
 
   /**
    * Creates a `StyledSegment` which contains paragraph attributes only.
    *
    * @param attrs the paragraph attributes
    */
-  def ofParagraphAttributes(attrs: jfxirm.StyleAttributeMap): StyledSegment =
+  def ofParagraphAttributes(attrs: StyleAttributeMap): StyledSegment =
     new StyledSegment(jfxirm.StyledSegment.ofParagraphAttributes(attrs))
+
+  /** JavaFX `Supplier` of the delegate of a ScalaFX node created by `generator`. */
+  private def supplier[J <: AnyRef](generator: () => SFXDelegate[J]): Supplier[J] = () => {
+    val node = generator()
+    if (node != null) node.delegate else null.asInstanceOf[J]
+  }
 
   /**
    * Type of the styled segment.
@@ -185,21 +189,21 @@ class StyledSegment(override val delegate: jfxirm.StyledSegment) extends SFXDele
   /** The length of text in the segment, or 0 for segments that contain no text. */
   def textLength: Int = delegate.getTextLength
 
-  /** The code that creates an inline node, non-null only for segments of `InlineNode` type. */
-  def inlineNodeGenerator: Supplier[jfxs.Node] = delegate.getInlineNodeGenerator
+  /** The code that creates an inline node, defined only for segments of `InlineNode` type. */
+  def inlineNodeGenerator: Option[() => Node] =
+    Option(delegate.getInlineNodeGenerator).map(g => () => jfxNode2sfx(g.get))
 
-  /** The code that creates a paragraph region, non-null only for segments of `Region` type. */
-  def paragraphNodeGenerator: Supplier[jfxsl.Region] = delegate.getParagraphNodeGenerator
+  /** The code that creates a paragraph region, defined only for segments of `Region` type. */
+  def paragraphNodeGenerator: Option[() => Region] =
+    Option(delegate.getParagraphNodeGenerator).map(g => () => jfxRegion2sfx(g.get))
 
   /**
-   * Returns the style attributes of this segment, or `null`.
+   * Returns the style attributes of this segment, if any.
    *
-   * @param resolver the style resolver to use
+   * @param resolver the style resolver to use, can be `null` if the segment does not use style names
    */
-  def styleAttributeMap(resolver: jfxir.StyleResolver): StyleAttributeMap = {
-    val attrs = delegate.getStyleAttributeMap(resolver)
-    if (attrs != null) new StyleAttributeMap(attrs) else null
-  }
+  def styleAttributeMap(resolver: jfxir.StyleResolver): Option[StyleAttributeMap] =
+    Option(delegate.getStyleAttributeMap(resolver)).map(new StyleAttributeMap(_))
 
   /**
    * Creates a sub-segment of this segment.

@@ -32,30 +32,22 @@ import jfx.incubator.scene.control.richtext.model as jfxirm
 import org.scalatest.matchers.should.Matchers.*
 import scalafx.scene.paint.Color
 import scalafx.scene.text.TextAlignment
-import scalafx.testutil.SimpleSFXDelegateSpec
+import scalafx.testutil.{CompareStaticMethodsByName, SimpleSFXDelegateSpec}
 
 class StyleAttributeMapSpec
     extends SimpleSFXDelegateSpec[jfxirm.StyleAttributeMap, StyleAttributeMap](
       classOf[jfxirm.StyleAttributeMap],
       classOf[StyleAttributeMap]
-    ) {
+    )
+    with CompareStaticMethodsByName {
+
+  // `StyleAttributeMap.of` takes a ScalaFX `StyleAttribute` with a Scala value type, not a JavaFX `StyleAttribute`.
+  // A JavaFX typed overload would make calls with a JavaFX value, like `of(TextColor, colorPicker.value())`, ambiguous.
 
   override protected def getScalaClassInstance: StyleAttributeMap = new StyleAttributeMap(getJavaClassInstance)
 
   override protected def getJavaClassInstance: jfxirm.StyleAttributeMap =
     jfxirm.StyleAttributeMap.of(jfxirm.StyleAttributeMap.BOLD, java.lang.Boolean.TRUE)
-
-  /**
-   * Compares static methods by name only. `StyleAttributeMap.of` intentionally takes a ScalaFX `StyleAttribute` with
-   * a Scala value type, not a JavaFX `StyleAttribute`. A JavaFX typed overload would make calls with a JavaFX value,
-   * like `of(TextColor, colorPicker.value())`, ambiguous.
-   */
-  override def compareStaticMethods(javaClass: Class[?], scalaClass: Class[?]): Unit = {
-    def staticNames(c: Class[?]) = c.getMethods.toSeq.filter(m => java.lang.reflect.Modifier.isStatic(m.getModifiers))
-      .map(_.getName).toSet
-    val missing = staticNames(javaClass) -- staticNames(scalaClass) -- Set("values", "valueOf")
-    assert(missing.isEmpty, "Missing Static Methods: " + missing.mkString(", "))
-  }
 
   it should "create a map with a single attribute using `of`" in {
     val attrs = StyleAttributeMap.of(StyleAttributeMap.Bold, true)

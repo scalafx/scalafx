@@ -58,7 +58,7 @@ class SyntaxDecoratorSpec
 
     val paragraph = model.paragraph(0)
     paragraph.plainText should be("val x = 1")
-    paragraph.segment(0).styleAttributeMap(null).isBold should be(true)
+    paragraph.segment(0).styleAttributeMap(null).exists(_.isBold) should be(true)
     changes should be > 0
   }
 }

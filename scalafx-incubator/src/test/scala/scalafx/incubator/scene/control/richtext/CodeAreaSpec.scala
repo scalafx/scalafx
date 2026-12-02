@@ -77,7 +77,7 @@ class CodeAreaSpec
     val paragraph = new CodeTextModel(codeArea.model().asInstanceOf[jfxirm.CodeTextModel]).paragraph(0)
     paragraph.segmentCount should be(2)
     paragraph.segment(0).text should be("val")
-    paragraph.segment(0).styleAttributeMap(null).isBold should be(true)
-    paragraph.segment(1).styleAttributeMap(null).isBold should be(false)
+    paragraph.segment(0).styleAttributeMap(null).exists(_.isBold) should be(true)
+    paragraph.segment(1).styleAttributeMap(null).exists(_.isBold) should be(false)
   }
 }
