@@ -79,7 +79,7 @@ lazy val scalafxProject = (project in file("."))
     publish / skip  := true
   )
   .settings(SigningCheck.settings) // `sbt checkSigning`, defined only here, so it runs once
-  .aggregate(scalafx, scalafxDemos)
+  .aggregate(scalafx, scalafxIncubator, scalafxDemos)
 
 // ScalaFX project
 lazy val scalafx = (project in file("scalafx")).settings(
@@ -156,7 +156,7 @@ lazy val scalafxSettings = Seq(
             "-doc-root-content",
             s"${baseDirectory.value}/src/main/scala/root-doc.creole",
             "-doc-source-url",
-            s"https://github.com/scalafx/scalafx/tree/${versionTagDir(version.value)}/scalafx/€{FILE_PATH}.scala",
+            s"https://github.com/scalafx/scalafx/tree/${versionTagDir(version.value)}/${baseDirectory.value.getName}/€{FILE_PATH}.scala",
             "-doc-footer",
             s"ScalaFX API v.${version.value}"
           ) ++

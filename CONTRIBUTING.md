@@ -51,14 +51,15 @@ IntelliJ IDEA (with the Scala plugin) and VS Code (with Metals) can import the p
 
 ```
 .
-├── docs            images used in README.md
-├── notes           release notes for past releases
-├── project         SBT build setup and plugins
-├── scalafx         the ScalaFX library
-└── scalafx-demos   ScalaFX demo applications
+├── docs              images used in README.md
+├── notes             release notes for past releases
+├── project           SBT build setup and plugins
+├── scalafx           the ScalaFX library
+├── scalafx-incubator ScalaFX wrappers for JavaFX incubator modules, a separate artifact
+└── scalafx-demos     ScalaFX demo applications
 ```
 
-In `scalafx` and `scalafx-demos`, code shared by all Scala versions is in `src/*/scala`.
+In `scalafx`, `scalafx-incubator`, and `scalafx-demos`, code shared by all Scala versions is in `src/*/scala`.
 Code specific to one Scala version is in `src/*/scala-2.12`, `src/*/scala-2.13`, or `src/*/scala-3`.
 
 ## Coding Guidelines
@@ -69,7 +70,7 @@ Code specific to one Scala version is in `src/*/scala-2.12`, `src/*/scala-2.13`,
   Format the files you change, for instance with `sbt scalafmt` or in your IDE.
 * **License header** - every source file starts with the BSD license header. Copy it from an existing file when you
   create a new one.
-* **Tests** - add or update tests in `scalafx/src/test` for your changes. Tests use [ScalaTest](https://www.scalatest.org/).
+* **Tests** - add or update tests in `scalafx/src/test` (or `scalafx-incubator/src/test`) for your changes. Tests use [ScalaTest](https://www.scalatest.org/).
 * **Wrappers** - when wrapping a new JavaFX class, follow the patterns of existing wrappers in the same package: the
   `SFXDelegate` trait, implicit conversions in the companion object, and property wrappers.
 

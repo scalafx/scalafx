@@ -168,7 +168,6 @@ A complete sample Gradle project can be found in [ScalaFX-Hello-World-Gradle](ht
 
 </details>
 
-
 ### ScalaFX Incubator
 
 ScalaFX wrappers for JavaFX incubator modules, like `RichTextArea` and `CodeArea` from `jfx.incubator.richtext`,
