@@ -17,12 +17,6 @@ Consequently, the API of ScalaFX Incubator may change in future releases too.
 ScalaFX Incubator is published as a separate artifact, `scalafx-incubator`, so the core `scalafx` artifact does not
 depend on JavaFX incubator modules. It is available for Scala 3 only.
 
-Implicit conversions from JavaFX incubator classes to ScalaFX are defined in companion objects of the ScalaFX
-classes, they are found without an import when the expected type is a ScalaFX class, for instance
-`val pos: TextPos = jfxTextArea.getCaretPosition`. Calling a ScalaFX member directly on a JavaFX object needs
-the conversions imported, `import scalafx.incubator.scene.control.richtext.RichTextIncludes.*`.
-`RichTextIncludes` is not included in `scalafx.Includes`.
-
 ## What is wrapped
 
 Package `scalafx.incubator.scene.control.richtext`:
@@ -43,6 +37,14 @@ Package `scalafx.incubator.scene.control.richtext.model`:
 Advanced API, like input maps and key bindings, data format handlers, style handler registry, and skins, is not wrapped
 yet. It can be used directly through the JavaFX API, for instance, `RichTextArea.inputMap` returns the JavaFX
 `InputMap`.
+
+### Implicit conversions
+
+Implicit conversions from JavaFX incubator classes to ScalaFX are defined in companion objects of the ScalaFX
+classes, they are found without an import when the expected type is a ScalaFX class, for instance
+`val pos: TextPos = jfxTextArea.getCaretPosition`. Calling a ScalaFX member directly on a JavaFX object needs
+the conversions imported, `import scalafx.incubator.scene.control.richtext.RichTextIncludes.*`.
+`RichTextIncludes` is not included in `scalafx.Includes`.
 
 ## Example SBT project
 
@@ -174,3 +176,15 @@ More complete examples are in the [scalafx-incubator-demos](../scalafx-incubator
   a code editor with Scala syntax highlighting implemented with a `SyntaxDecorator`.
 * [SimpleViewOnlyStyledModelDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/SimpleViewOnlyStyledModelDemo.scala) -
   a read-only document with highlights, wavy underlines, bullets, tab stops, and embedded nodes.
+
+To run the demos, clone the [ScalaFX repository](https://github.com/scalafx/scalafx) and, in its root directory, run:
+
+```
+sbt scalafxIncubatorDemos/run
+```
+
+sbt lists the demos and asks which one to run. To run a specific demo directly:
+
+```
+sbt "scalafxIncubatorDemos/runMain scalafx.incubator.richtext.CodeAreaDemo"
+```
