@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -44,18 +44,17 @@ object Dragboard {
 }
 
 /**
- * Wraps a $JFX [[ $URL0 $FC]].
+ * Wraps a $JFX [[javafx.scene.input.Dragboard Dragboard]].
  *
  * @constructor Creates a new $FC from a $JFX one.
  * @param delegate A $JFX $FC to be wrapped. Its default value is a new $JFX $FC.
  * @define FC   Dragboard
- * @define URL0 http://docs.oracle.com/javase/8/javafx/api/javafx/scene/input/Dragboard.html
  * @define JFX  JavaFX
  */
 class Dragboard(override val delegate: jfxsi.Dragboard) extends Clipboard(delegate) with SFXDelegate[jfxsi.Dragboard] {
 
   /** The image used as a drag view. */
-  def dragView: Image = delegate.getDragView
+  def dragView: Image                = delegate.getDragView
   def dragView_=(image: Image): Unit = {
     delegate.setDragView(image)
   }
@@ -68,13 +67,13 @@ class Dragboard(override val delegate: jfxsi.Dragboard) extends Clipboard(delega
   }
 
   /** The x position of the cursor of the drag view image. */
-  def dragViewOffsetX: Double = delegate.getDragViewOffsetX
+  def dragViewOffsetX: Double                  = delegate.getDragViewOffsetX
   def dragViewOffsetX_=(offsetX: Double): Unit = {
     delegate.setDragViewOffsetX(offsetX)
   }
 
   /** The y position of the cursor of the drag view image. */
-  def dragViewOffsetY: Double = delegate.getDragViewOffsetY
+  def dragViewOffsetY: Double                  = delegate.getDragViewOffsetY
   def dragViewOffsetY_=(offsetY: Double): Unit = {
     delegate.setDragViewOffsetY(offsetY)
   }

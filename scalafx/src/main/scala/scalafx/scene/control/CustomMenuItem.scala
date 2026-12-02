@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -52,7 +52,7 @@ object CustomMenuItem {
  * @param delegate A $JFX $FC to be wrapped. Its default value is a new $JFX $FC.
  *
  * @define FC CustomMenuItem
- * @define URL0 [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/CustomMenuItem.html
+ * @define URL0 [[javafx.scene.control.CustomMenuItem
  * @define JFX JavaFX
  * @define ORIGINALDOC Original Documentation]].
  */
@@ -68,7 +68,8 @@ class CustomMenuItem(override val delegate: jfxsc.CustomMenuItem = new jfxsc.Cus
   def this(node: Node) = this(new jfxsc.CustomMenuItem(node))
 
   /**
-   * Bridge constructor for [[jfxsc.CustomMenuItem(Node, boolean)]]
+   * Bridge constructor for `javafx.scene.control.CustomMenuItem(Node, boolean)`
+   *
    * @param node to be embedded inside this CustomMenuItem
    * @param hidOnClick if false the menu will not hide when the user interacts with the node.
    */
@@ -78,14 +79,14 @@ class CustomMenuItem(override val delegate: jfxsc.CustomMenuItem = new jfxsc.Cus
    * The node to display within this CustomMenuItem.
    */
   def content: ObjectProperty[jfxs.Node] = delegate.contentProperty()
-  def content_=(value: Node): Unit = {
+  def content_=(value: Node): Unit       = {
     ObjectProperty.fillProperty(content, value)
   }
 
   /**
    * If true, this menu item, and all visible menus, will be hidden when this menu item is clicked on.
    */
-  def hideOnClick: BooleanProperty = delegate.hideOnClickProperty()
+  def hideOnClick: BooleanProperty        = delegate.hideOnClickProperty()
   def hideOnClick_=(value: Boolean): Unit = {
     hideOnClick() = value
   }

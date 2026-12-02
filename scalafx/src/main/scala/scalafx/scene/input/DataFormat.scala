@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -79,12 +79,11 @@ object DataFormat {
 /**
  * Data format identifier used as means of identifying the data stored on a clipboard/dragboard.
  *
- * Wraps a $JFX [[ $URL0 $FC]].
+ * Wraps a $JFX [[javafx.scene.input.DataFormat DataFormat]].
  *
  * @constructor Creates a new $FC from a $JFX one.
  * @param delegate A $JFX $FC to be wrapped. Its default value is a new $JFX $FC.
  * @define FC   DataFormat
- * @define URL0 http://docs.oracle.com/javase/8/javafx/api/javafx/scene/input/DataFormat.html
  * @define JFX  JavaFX
  */
 class DataFormat(override val delegate: jfxsi.DataFormat = new jfxsi.DataFormat) extends SFXDelegate[jfxsi.DataFormat] {

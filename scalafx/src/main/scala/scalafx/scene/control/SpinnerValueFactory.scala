@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -244,7 +244,7 @@ object SpinnerValueFactory {
  * The SpinnerValueFactory is the model behind the `Spinner` control - without a value factory installed a
  * `Spinner` is unusable.
  *
- * Wraps a JavaFX [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/SpinnerValueFactory.html]].
+ * Wraps a JavaFX [[javafx.scene.control.SpinnerValueFactory]].
  *
  * @param delegate A JavaFX SpinnerValueFactory to be wrapped. Its default value is a new JavaFX SpinnerValueFactory.
  * @tparam T The type of the data this value factory deals with, which must
@@ -257,7 +257,7 @@ abstract class SpinnerValueFactory[T](override val delegate: jfxsc.SpinnerValueF
    * Represents the current value of the SpinnerValueFactory, or null if no
    * value has been set.
    */
-  def value: ObjectProperty[T] = delegate.valueProperty()
+  def value: ObjectProperty[T]   = delegate.valueProperty()
   def value_=(newValue: T): Unit = {
     value() = newValue
   }
@@ -268,7 +268,7 @@ abstract class SpinnerValueFactory[T](override val delegate: jfxsc.SpinnerValueF
    * property.
    */
   def converter: ObjectProperty[jfxu.StringConverter[T]] = delegate.converterProperty()
-  def converter_=(newValue: StringConverter[T]): Unit = {
+  def converter_=(newValue: StringConverter[T]): Unit    = {
     converter() = newValue
   }
 
@@ -277,7 +277,7 @@ abstract class SpinnerValueFactory[T](override val delegate: jfxsc.SpinnerValueF
    * be circular. For example, should an integer-based value model increment
    * from the maximum value back to the minimum value (and vice versa).
    */
-  def wrapAround: BooleanProperty = delegate.wrapAroundProperty()
+  def wrapAround: BooleanProperty        = delegate.wrapAroundProperty()
   def wrapAround_=(value: Boolean): Unit = {
     wrapAround() = value
   }

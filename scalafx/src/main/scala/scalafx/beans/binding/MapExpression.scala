@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -51,7 +51,7 @@ object MapExpression {
  * Wraps a $JFX $URL0 $TC]].
  *
  * @define TC          MapExpression
- * @define URL0        [[https://docs.oracle.com/javase/8/javafx/api/javafx/beans/binding/MapExpression.html
+ * @define URL0        [[javafx.beans.binding.MapExpression
  * @define JFX         JavaFX
  * @define ORIGINALDOC Original Documentation]].
  */
@@ -71,7 +71,7 @@ class MapExpression[K, V](val delegate: jfxbb.MapExpression[K, V]) {
    * Optionally returns the value associated with a key.
    *
    * @param key the key value
-   * @return an option value containing the value associated with key in this $MAP, or None if
+   * @return an option value containing the value associated with key in this map, or None if
    *         none exists.
    */
   def get(key: K): Option[V] = if (delegate.containsKey(key)) Option(delegate.get(key)) else None

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -74,7 +74,7 @@ object TreeTableView {
   /**
    * An immutable wrapper class for use in the TableView column resize functionality.
    *
-   * Wraps a JavaFX [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/TreeTableView.ResizeFeatures.html]]
+   * Wraps a JavaFX [[javafx.scene.control.TreeTableView.ResizeFeatures]]
    *
    * @constructor Creates a new ScalaFX ResizeFeatures from its JavaFX counterpart.
    * @param delegate JavaFX ResizeFeatures to be wrapped.
@@ -135,7 +135,7 @@ object TreeTableView {
    * It provides additional API to easily access the TreeItem that the edit event took place on,
    * as well as the input provided by the end user.
    *
-   * Wraps a JavaFX [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/TreeTableView.EditEvent.html]]
+   * Wraps a JavaFX [[javafx.scene.control.TreeTableView.EditEvent]]
    *
    * @constructor Creates a new ScalaFX EditEvent from its JavaFX counterpart.
    * @param delegate JavaFX EditEvent to be wrapped.
@@ -201,7 +201,7 @@ object TreeTableView {
   /**
    * A FocusModel with additional functionality to support the requirements of a TableView control.
    *
-   * Wraps a JavaFX [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/TreeTableView.TreeTableViewFocusModel.html]]
+   * Wraps a JavaFX [[javafx.scene.control.TreeTableView.TreeTableViewFocusModel]]
    *
    * @constructor Creates a new ScalaFX TreeTableViewFocusModel from its JavaFX counterpart.
    * @param delegate JavaFX TreeTableViewFocusModel to be wrapped.
@@ -283,7 +283,7 @@ object TreeTableView {
   /**
    * A simple extension of the SelectionModel abstract class to allow for special support for TreeTableView controls.
    *
-   * Wraps a JavaFX [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/TreeTableView.TreeTableViewSelectionModel.html]]
+   * Wraps a JavaFX [[javafx.scene.control.TreeTableView.TreeTableViewSelectionModel]]
    *
    * @constructor Creates a new TreeTableViewSelectionModel from a JavaFX one.
    * @param delegate A JavaFX TreeTableViewSelectionModel to be wrapped. Its default value is a new JavaFX TreeTableViewSelectionModel.
@@ -575,7 +575,7 @@ object TreeTableView {
  * `TableColumn`-based approach that the `TableView` control uses, except instead of using the `TableView`-specific
  * `TableColumn` class, you should instead use the `TreeTableView`-specific `TreeTableColumn` class instead.
  *
- * Wraps a JavaFX [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/TreeTableView.TreeTableView.html]]
+ * Wraps a JavaFX [[javafx.scene.control.TreeTableView]]
  *
  * @constructor Creates a new TreeTableView from a JavaFX one.
  * @param delegate A JavaFX TreeTableView to be wrapped. Its default value is a new JavaFX TreeTableView.
@@ -597,7 +597,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * @return An integer representing the number of parents above the given node,
    *         or -1 if the given TreeItem is null.
    */
-  @deprecated("use [[treeItemLevel(TreeItem)]] instead", "8.0_20")
+  @deprecated("use `treeItemLevel(TreeItem)` instead", "8.0_20")
   def nodeLevel(node: TreeItem[S]): Int = jfxsc.TreeTableView.getNodeLevel(node: TreeItem[S])
 
   /**
@@ -621,7 +621,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
   /**
    * Property that represents whether or not the TreeView root node is visible.
    */
-  def showRoot: BooleanProperty = delegate.showRootProperty
+  def showRoot: BooleanProperty    = delegate.showRootProperty
   def showRoot_=(v: Boolean): Unit = {
     showRoot() = v
   }
@@ -632,7 +632,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * column assuming it is non-null and contained within the visible leaf columns list.
    */
   def treeColumn: ObjectProperty[jfxsc.TreeTableColumn[S, _]] = delegate.treeColumnProperty
-  def treeColumn_=(v: TreeTableColumn[S, _]): Unit = {
+  def treeColumn_=(v: TreeTableColumn[S, _]): Unit            = {
     treeColumn() = v
   }
 
@@ -652,7 +652,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * TreeTableView. Generally the default implementation should be more than sufficient.
    */
   def focusModel: ObjectProperty[jfxsc.TreeTableView.TreeTableViewFocusModel[S]] = delegate.focusModelProperty
-  def focusModel_=(v: TreeTableView.TreeTableViewFocusModel[S]): Unit = {
+  def focusModel_=(v: TreeTableView.TreeTableViewFocusModel[S]): Unit            = {
     focusModel() = v
   }
 
@@ -669,7 +669,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * Specifies whether this TreeTableView is editable - only if the TreeTableView and the TreeCells within it are both
    * editable will a TreeCell be able to go into their editing state.
    */
-  def editable: BooleanProperty = delegate.editableProperty
+  def editable: BooleanProperty    = delegate.editableProperty
   def editable_=(v: Boolean): Unit = {
     editable() = v
   }
@@ -692,8 +692,8 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
 
   /**
    * This is the function called when the user completes a column-resize operation. The two most common policies are
-   * available as static functions in the TableView class: [[TreeTableView#UNCONSTRAINED_RESIZE_POLICY]] and
-   * [[TreeTableView#CONSTRAINED_RESIZE_POLICY]].
+   * available in the TreeTableView object: [[TreeTableView.UnconstrainedResizePolicy]] and
+   * [[TreeTableView.ConstrainedResizePolicy]].
    */
   def columnResizePolicy: ObjectProperty[TreeTableView.ResizeFeatures[S] => Boolean] = {
     // TODO Scala 3: Original line of code does not compile with Scala 3.0.0-RC2
@@ -747,7 +747,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * to show the user, or that there are no currently visible columns.
    */
   def placeholder: ObjectProperty[jfxs.Node] = delegate.placeholderProperty
-  def placeholder_=(v: Node): Unit = {
+  def placeholder_=(v: Node): Unit           = {
     placeholder() = v
   }
 
@@ -765,7 +765,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * -fx-fixed-cell-size, instead of `-fx-cell-size`. If both properties are specified in CSS,
    * -fx-fixed-cell-size takes precedence.
    */
-  def fixedCellSize: DoubleProperty = delegate.fixedCellSizeProperty
+  def fixedCellSize: DoubleProperty    = delegate.fixedCellSizeProperty
   def fixedCellSize_=(v: Double): Unit = {
     fixedCellSize() = v
   }
@@ -775,7 +775,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * in the sort order list.
    */
   def sortMode: ObjectProperty[jfxsc.TreeSortMode] = delegate.sortModeProperty
-  def sortMode_=(v: TreeSortMode): Unit = {
+  def sortMode_=(v: TreeSortMode): Unit            = {
     sortMode() = v
   }
 
@@ -817,7 +817,7 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
    * Called when there's a request to sort the control.
    */
   def onSort: ObjectProperty[jfxe.EventHandler[jfxsc.SortEvent[jfxsc.TreeTableView[S]]]] = delegate.onSortProperty
-  def onSort_=(v: jfxe.EventHandler[jfxsc.SortEvent[jfxsc.TreeTableView[S]]]): Unit = {
+  def onSort_=(v: jfxe.EventHandler[jfxsc.SortEvent[jfxsc.TreeTableView[S]]]): Unit      = {
     onSort() = v
   }
 
@@ -832,10 +832,10 @@ class TreeTableView[S](override val delegate: jfxsc.TreeTableView[S] = new jfxsc
   }
 
   /**
-   * Called when there's a request to scroll an index into view using [[scrollTo(int)]]
+   * Called when there's a request to scroll an index into view using [[scrollTo]]
    */
   def onScrollTo: ObjectProperty[jfxe.EventHandler[jfxsc.ScrollToEvent[Integer]]] = delegate.onScrollToProperty
-  def onScrollTo_=(v: jfxe.EventHandler[jfxsc.ScrollToEvent[Integer]]): Unit = {
+  def onScrollTo_=(v: jfxe.EventHandler[jfxsc.ScrollToEvent[Integer]]): Unit      = {
     onScrollTo() = v
   }
 

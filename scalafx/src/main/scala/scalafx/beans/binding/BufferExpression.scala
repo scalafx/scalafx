@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -53,7 +53,7 @@ object BufferExpression {
  * Wraps a $JFX $URL0 ListExpression]].
  *
  * @define TC          BufferExpression
- * @define URL0        [[https://docs.oracle.com/javase/8/javafx/api/javafx/beans/binding/ListExpression.html
+ * @define URL0        [[javafx.beans.binding.ListExpression
  * @define JFX         JavaFX
  * @define ORIGINALDOC Original Documentation]].
  */
@@ -72,7 +72,7 @@ class BufferExpression[E <: Any](val delegate: jfxbb.ListExpression[E]) {
   def +=(element: E): Boolean = delegate.add(element)
 
   def ++=(elem1: E, elem2: E, elems: E*): Boolean = this.++=(Seq(elem1, elem2) ++ elems)
-  def ++=(xs: Seq[E]): Boolean = {
+  def ++=(xs: Seq[E]): Boolean                    = {
     import scalafx.util.JavaConverters.*
     delegate.addAll(xs.asJavaCollection)
   }
@@ -96,13 +96,13 @@ class BufferExpression[E <: Any](val delegate: jfxbb.ListExpression[E]) {
   def -=(element: E): Boolean = this.delegate.remove(element)
 
   def --=(elem1: E, elem2: E, elems: E*): Boolean = this.--=(Seq(elem1, elem2) ++ elems)
-  def --=(xs: Seq[E]): Boolean = {
+  def --=(xs: Seq[E]): Boolean                    = {
     import scalafx.util.JavaConverters.*
     delegate.removeAll(xs.asJavaCollection)
   }
 
   def retainAll(elem1: E, elem2: E, elems: E*): Boolean = this.retainAll(Seq(elem1, elem2) ++ elems)
-  def retainAll(xs: Seq[E]): Boolean = {
+  def retainAll(xs: Seq[E]): Boolean                    = {
     import scalafx.util.JavaConverters.*
     delegate.retainAll(xs.asJavaCollection)
   }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -52,7 +52,7 @@ object FilteredBuffer {
  * Wraps a $JFX $URL0 $TC]].
  *
  * @define TC FilteredList
- * @define URL0 [[https://docs.oracle.com/javase/8/javafx/api/javafx/scalafx.collections.transformation/FilteredList.html
+ * @define URL0 [[javafx.collections.transformation.FilteredList
  * @define JFX JavaFX
  * @define ORIGINALDOC Original Documentation]].
  */
@@ -88,7 +88,7 @@ class FilteredBuffer[E](override val delegate: jfxct.FilteredList[E])
    * The predicate that will match the elements that will be in this FilteredBuffer.
    */
   def predicate: ObjectProperty[ju.function.Predicate[_ >: E]] = delegate.predicateProperty
-  def predicate_=(v: ju.function.Predicate[_ >: E]): Unit = {
+  def predicate_=(v: ju.function.Predicate[_ >: E]): Unit      = {
     ObjectProperty.fillProperty(delegate.predicateProperty, v)
   }
 

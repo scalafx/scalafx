@@ -31,14 +31,45 @@
 // JAR_BUILT_BY      - Name to be added to the Jar metadata field "Built-By" (defaults to System.getProperty("user.name")
 //
 
-val javaFXVersion  = "27"
-val scalafxVersion = "27.0.0-R39-SNAPSHOT"
+import sbtrelease.ReleaseStateTransformations.*
 
-val versionTagDir = if (scalafxVersion.endsWith("SNAPSHOT")) "master" else s"v.$scalafxVersion"
+// ScalaFX version is in `version.sbt`, it is updated by `sbt release`
+val javaFXVersion = "27"
+// Minimum Java version required by JavaFX, used for `-release` and for links to JDK API docs
+val javaRelease = "25"
+
+def versionTagName(version: String): String = s"v.$version"
+def versionTagDir(version: String): String  = if (version.endsWith("SNAPSHOT")) "master" else versionTagName(version)
 
 // Common settings, SBT 2 applies bare settings in build.sbt to all subprojects
 scalafxSettings
 mavenCentralSettings
+
+// Release process, run with `sbt release`
+releaseVersion     := ReleaseVersions.releaseVersion
+releaseNextVersion := ReleaseVersions.nextVersion
+releaseTagName     := versionTagName((ThisBuild / version).value)
+releaseCrossBuild  := true
+// Releases are made from `stable` branch, after `master` is merged into it.
+// The release does not commit, tag, merge, or push, git commands that complete the release are printed at the end.
+releaseProcess := ReleaseSteps.reportingFailures(
+  "check git"                   -> ReleaseGit.checkGit,
+  "check Central credentials"   -> ReleaseSteps.checkCentralCredentials,
+  "check snapshot dependencies" -> checkSnapshotDependencies,
+  "inquire versions"            -> inquireVersions,
+  "check release notes"         -> ReleaseSteps.checkReleaseNotes,
+  "check signing"               -> releaseStepTask(scalafxProject / SigningCheck.checkSigning),
+  "clean"                       -> runClean,
+  "test"                        -> runTest,
+  "set release version"         -> setReleaseVersion,
+  "publish signed artifacts"    -> releaseStepCommandAndRemaining("+publishSigned"),
+  ReleaseSteps.UploadToCentral  -> releaseStepCommand("sonaRelease"),
+  "update README.md"            -> ReleaseSteps.updateReadme,
+  "print manual steps"          -> ReleaseGit.printManualSteps
+)
+
+// Drop a failed deployment on Sonatype Central Portal: `sbt "sonaDrop <deploymentId>"`
+commands += SonaDrop.command
 
 // Root project
 lazy val scalafxProject = (project in file("."))
@@ -47,7 +78,8 @@ lazy val scalafxProject = (project in file("."))
     publishArtifact := false,
     publish / skip  := true
   )
-  .aggregate(scalafx, scalafxIncubator, scalafxDemos)
+  .settings(SigningCheck.settings) // `sbt checkSigning`, defined only here, so it runs once
+  .aggregate(scalafx, scalafxDemos)
 
 // ScalaFX project
 lazy val scalafx = (project in file("scalafx")).settings(
@@ -77,24 +109,35 @@ lazy val scalafxDemos = (project in file("scalafx-demos")).settings(
 
 val Scala2_12 = "2.12.21"
 val Scala2_13 = "2.13.18"
-val Scala3_3  = "3.3.8"
+val Scala3_3  = "3.3.9"
 
 // Dependencies
-lazy val javafxModules =
-  Seq("base", "controls", "fxml", "graphics", "media", "swing", "web")
-    .map(m => "org.openjfx" % s"javafx-$m" % javaFXVersion)
+lazy val javafxModuleNames = Seq("base", "controls", "fxml", "graphics", "media", "swing", "web")
+lazy val javafxModules = javafxModuleNames.map(m => "org.openjfx" % s"javafx-$m" % javaFXVersion)
 // JavaFX incubator modules, `jfx-incubator-richtext` depends on `jfx-incubator-input`
 lazy val javafxIncubatorModules =
   Seq("input", "richtext")
     .map(m => "org.openjfx" % s"jfx-incubator-$m" % javaFXVersion)
 lazy val scalaTestLib = "org.scalatest" %% "scalatest" % "3.2.20"
 
+/**
+ * Scaladoc 3 links to API docs of dependencies, `regex matching classpath entry::doc kind::URL`.
+ * JDK and JavaFX docs are organized by module, so each module gets its own mapping.
+ */
+def externalDocMappings(scalaVersion: String): Seq[String] = {
+  val jdkDocs = s"https://docs.oracle.com/en/java/javase/$javaRelease/docs/api"
+  val javafxDocs = s"https://openjfx.io/javadoc/$javaFXVersion"
+  Seq(s".*scala3?-library.*::scaladoc3::https://www.scala-lang.org/api/$scalaVersion/") ++
+    javafxModuleNames.map(m => s".*javafx-$m-.*::javadoc::$javafxDocs/javafx.$m/") ++
+    Seq(s".*jdk-jsobject-.*::javadoc::$javafxDocs/jdk.jsobject/") ++
+    Seq("java.base", "java.desktop").map(m => s".*${m.replace(".", "\\.")}.*::javadoc::$jdkDocs/$m/")
+}
+
 // Settings shared by all projects, applied as bare settings at the top of this file
 lazy val scalafxSettings = Seq(
-  version            := scalafxVersion,
   crossScalaVersions := Seq(Scala3_3, Scala2_13, Scala2_12),
   scalaVersion       := Scala3_3,
-  scalacOptions ++= Seq("-unchecked", "-deprecation", "-encoding", "utf8", "-feature", "-release", "25"),
+  scalacOptions ++= Seq("-unchecked", "-deprecation", "-encoding", "utf8", "-feature", "-release", javaRelease),
   scalacOptions ++= {
     scalaBinaryVersion.value match {
       case "3" => Seq("-source:3.3-migration", "-explain", "-explain-types")
@@ -106,16 +149,16 @@ lazy val scalafxSettings = Seq(
     scalaBinaryVersion.value match {
       case "2.12" | "2.13" =>
         Opts.doc.title("ScalaFX API") ++
-          Opts.doc.version(scalafxVersion) ++
+          Opts.doc.version(version.value) ++
           Seq(
             "-sourcepath",
             baseDirectory.value.toString,
             "-doc-root-content",
             s"${baseDirectory.value}/src/main/scala/root-doc.creole",
             "-doc-source-url",
-            s"https://github.com/scalafx/scalafx/tree/$versionTagDir/${baseDirectory.value.getName}/€{FILE_PATH}.scala",
+            s"https://github.com/scalafx/scalafx/tree/${versionTagDir(version.value)}/scalafx/€{FILE_PATH}.scala",
             "-doc-footer",
-            s"ScalaFX API v.$scalafxVersion"
+            s"ScalaFX API v.${version.value}"
           ) ++
           (
             Option(System.getenv("GRAPHVIZ_DOT_PATH")) match {
@@ -129,17 +172,28 @@ lazy val scalafxSettings = Seq(
             }
           )
       case "3" =>
-        Opts.doc.version(scalafxVersion) ++
+        Opts.doc.version(version.value) ++
           Seq(
             "-doc-root-content",
             s"${baseDirectory.value}/src/main/scala-3/root-doc.md",
-            s"-source-links:github://scalafx/scalafx/$versionTagDir",
-            s"-external-mappings:.*scala3?-library.*::scaladoc3::https://www.scala-lang.org/api/${scalaVersion.value}/",
+            s"-source-links:github://scalafx/scalafx/${versionTagDir(version.value)}",
+            "-external-mappings:" + externalDocMappings(scalaVersion.value).mkString(","),
             "-doc-footer",
-            s"ScalaFX API v.$scalafxVersion"
+            s"ScalaFX API v.${version.value}"
           )
       case _ => Seq.empty[String]
     }
+  },
+  // Scaladoc 3 does not accept `-source`, inherited from compile options, sbt would report it as unused
+  Compile / doc / scalacOptions ~= (_.filterNot(_.startsWith("-source:"))),
+  // Scaladoc 2 links to JavaFX API docs, each JavaFX jar mapped to its module docs (Scaladoc 3 uses `externalDocMappings`)
+  Compile / doc / apiMappings ++= {
+    val javafxDocs = s"https://openjfx.io/javadoc/$javaFXVersion"
+    if (scalaBinaryVersion.value == "3") Map.empty
+    else
+      (Compile / dependencyClasspath).value.map(_.data).flatMap { jar =>
+        javafxModuleNames.find(m => jar.name.startsWith(s"javafx-$m-")).map(m => jar -> uri(s"$javafxDocs/javafx.$m/"))
+      }.toMap
   },
   // Add other dependencies
   libraryDependencies ++= javafxModules,

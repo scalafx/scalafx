@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2025, ScalaFX Project
+ * Copyright (c) 2011-2026, ScalaFX Project
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -64,7 +64,7 @@ object ScrollPane {
 
   }
 
-  /** Wrapper for [[http://docs.oracle.com/javase/8/javafx/api/javafx/scene/control/ScrollPane.ScrollBarPolicy.html]] */
+  /** Wrapper for [[javafx.scene.control.ScrollPane.ScrollBarPolicy]] */
   sealed abstract class ScrollBarPolicy(override val delegate: jfxsc.ScrollPane.ScrollBarPolicy)
       extends SFXEnumDelegate[jfxsc.ScrollPane.ScrollBarPolicy]
 
@@ -152,7 +152,7 @@ class ScrollPane(override val delegate: jfxsc.ScrollPane = new jfxsc.ScrollPane)
    * Specify the minimum width of the ScrollPane Viewport.
    * This is the width that will be available to the content node.
    */
-  def minViewportHeight: DoubleProperty = delegate.minViewportHeightProperty()
+  def minViewportHeight: DoubleProperty    = delegate.minViewportHeightProperty()
   def minViewportHeight_=(v: Double): Unit = {
     minViewportHeight() = v
   }
@@ -170,7 +170,7 @@ class ScrollPane(override val delegate: jfxsc.ScrollPane = new jfxsc.ScrollPane)
    * Specify the minimum width of the ScrollPane Viewport.
    * This is the width that will be available to the content node.
    */
-  def minViewportWidth: DoubleProperty = delegate.minViewportWidthProperty()
+  def minViewportWidth: DoubleProperty    = delegate.minViewportWidthProperty()
   def minViewportWidth_=(v: Double): Unit = {
     minViewportWidth() = v
   }

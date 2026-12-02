@@ -46,7 +46,7 @@ object LayoutInfo {
  * such as break up of the text into lines,
  * as well as other shapes derived from the layout (selection, underline, etc.).
  *
- * Wraps JavaFX [[https://openjfx.io/javadoc/25/javafx.graphics/javafx/scene/text/LayoutInfo.html LayoutInfo]]
+ * Wraps JavaFX [[javafx.scene.text.LayoutInfo LayoutInfo]]
  */
 class LayoutInfo(override val delegate: jfxst.LayoutInfo)
     extends SFXDelegate[jfxst.LayoutInfo] {
@@ -84,7 +84,7 @@ class LayoutInfo(override val delegate: jfxst.LayoutInfo)
    * @param index              the line index
    * @param includeLineSpacing determines whether the result includes the line spacing
    * @return the `TextLineInfo` object
-   * @throws IndexOutOfBoundsException if the index is out of range
+   * @throws java.lang.IndexOutOfBoundsException if the index is out of range
    *                                   {@code (index < 0 || index >= getTextLineCount())}
    */
   def textLine(index: Int, includeLineSpacing: Boolean): TextLineInfo = delegate.getTextLine(index, includeLineSpacing)
