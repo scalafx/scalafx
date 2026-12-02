@@ -37,6 +37,11 @@ import scalafx.incubator.scene.control.richtext.SyntaxDecorator
 import scala.language.implicitConversions
 
 object CodeTextModel {
+
+  /** Converts JavaFX `CodeTextModel` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxCodeTextModel2sfx(v: jfxirm.CodeTextModel): CodeTextModel =
+    if (v != null) new CodeTextModel(v) else null
+
   implicit def sfxCodeTextModel2jfx(v: CodeTextModel): jfxirm.CodeTextModel = if (v != null) v.delegate else null
 }
 

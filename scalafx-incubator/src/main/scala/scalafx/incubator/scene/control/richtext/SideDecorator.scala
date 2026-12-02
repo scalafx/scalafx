@@ -36,6 +36,11 @@ import scalafx.scene.Node
 import scala.language.implicitConversions
 
 object SideDecorator {
+
+  /** Converts JavaFX `SideDecorator` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxSideDecorator2sfx(v: jfxir.SideDecorator): SideDecorator =
+    if (v != null) new SideDecorator(v) else null
+
   implicit def sfxSideDecorator2jfx(v: SideDecorator): jfxir.SideDecorator = if (v != null) v.delegate else null
 
   /**

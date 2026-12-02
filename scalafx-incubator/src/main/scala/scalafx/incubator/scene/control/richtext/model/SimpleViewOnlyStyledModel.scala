@@ -39,6 +39,11 @@ import java.util.function.Supplier
 import scala.language.implicitConversions
 
 object SimpleViewOnlyStyledModel {
+
+  /** Converts JavaFX `SimpleViewOnlyStyledModel` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxSimpleViewOnlyStyledModel2sfx(v: jfxirm.SimpleViewOnlyStyledModel): SimpleViewOnlyStyledModel =
+    if (v != null) new SimpleViewOnlyStyledModel(v) else null
+
   implicit def sfxSimpleViewOnlyStyledModel2jfx(v: SimpleViewOnlyStyledModel): jfxirm.SimpleViewOnlyStyledModel =
     if (v != null) v.delegate else null
 

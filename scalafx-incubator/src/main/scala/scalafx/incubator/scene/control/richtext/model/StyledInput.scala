@@ -34,6 +34,11 @@ import scalafx.delegate.SFXDelegate
 import scala.language.implicitConversions
 
 object StyledInput {
+
+  /** Converts JavaFX `StyledInput` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxStyledInput2sfx(v: jfxirm.StyledInput): StyledInput =
+    if (v != null) new StyledInput(v) else null
+
   implicit def sfxStyledInput2jfx(v: StyledInput): jfxirm.StyledInput = if (v != null) v.delegate else null
 
   /** An empty `StyledInput`. */

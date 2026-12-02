@@ -29,7 +29,6 @@ package scalafx.incubator.scene.control.richtext.model
 
 import jfx.incubator.scene.control.richtext.model as jfxirm
 import org.scalatest.matchers.should.Matchers.*
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.scene.paint.Color
 import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}
 

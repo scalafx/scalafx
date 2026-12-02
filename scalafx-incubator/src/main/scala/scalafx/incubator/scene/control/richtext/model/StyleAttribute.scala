@@ -34,8 +34,30 @@ import scalafx.delegate.SFXDelegate
 import scala.language.implicitConversions
 
 object StyleAttribute {
-  implicit def sfxStyleAttribute2jfx[T](v: StyleAttribute[T]): jfxirm.StyleAttribute[T] =
+
+  /**
+   * Converts JavaFX `StyleAttribute` to ScalaFX, found without an import. `null` is converted to `null`.
+   * Attribute values are not converted, the value type stays the JavaFX one, for instance, `java.lang.Boolean`.
+   * Standard attributes with Scala value types are in [[StyleAttributeMap$ StyleAttributeMap]].
+   */
+  implicit def jfxStyleAttribute2sfx[T](v: jfxirm.StyleAttribute[T]): StyleAttribute[T] =
+    if (v != null) new StyleAttribute[T](v) else null
+
+  implicit def sfxStyleAttribute2jfx(v: StyleAttribute[?]): jfxirm.StyleAttribute[?] =
     if (v != null) v.delegate else null
+
+  /**
+   * Creates a ScalaFX attribute with values of Scala type `S` wrapping a JavaFX attribute with values of type `J`,
+   * for instance, `S = Boolean` for `J = java.lang.Boolean`.
+   *
+   * @param attribute JavaFX attribute
+   * @param toJfx     converts a ScalaFX value to JavaFX, it should convert `null` to `null`
+   * @param toSfx     converts a JavaFX value to ScalaFX, it is never called with `null`
+   * @tparam S Scala value type
+   * @tparam J JavaFX value type
+   */
+  def converted[S, J](attribute: jfxirm.StyleAttribute[J], toJfx: S => J, toSfx: J => S): StyleAttribute[S] =
+    new StyleAttribute[S](attribute, toJfx, v => toSfx(v.asInstanceOf[J]))
 
   /**
    * Creates a character attribute.
@@ -91,18 +113,43 @@ object StyleAttribute {
  *
  * Wraps [[https://openjfx.io/javadoc/27/jfx.incubator.richtext/jfx/incubator/scene/control/richtext/model/StyleAttribute.html jfx.incubator.scene.control.richtext.model.StyleAttribute]].
  *
- * @constructor Creates a new ScalaFX `StyleAttribute` wrapping a JavaFX `StyleAttribute`.
+ * The type parameter `T` is the type of values in ScalaFX API, for instance, `Boolean` for `StyleAttributeMap.Bold`.
+ * It may differ from the value type of the wrapped JavaFX attribute (`java.lang.Boolean`), values are converted
+ * when they are passed to, or read from, JavaFX.
+ *
+ * @constructor Creates a new ScalaFX `StyleAttribute`, use [[StyleAttribute$.converted]] for attributes
+ *              with converted values.
  * @param delegate JavaFX `StyleAttribute` to be wrapped.
  * @tparam T the attribute value type
  * @since JavaFX 24 (incubator)
  */
-class StyleAttribute[T](override val delegate: jfxirm.StyleAttribute[T]) extends SFXDelegate[jfxirm.StyleAttribute[T]] {
+class StyleAttribute[T] private[model] (
+  override val delegate: jfxirm.StyleAttribute[?],
+  toJfxValue: T => Any,
+  toSfxValue: Any => T
+) extends SFXDelegate[jfxirm.StyleAttribute[?]] {
+
+  /**
+   * Creates a new ScalaFX `StyleAttribute` wrapping a JavaFX `StyleAttribute`, values are not converted.
+   *
+   * @param delegate JavaFX `StyleAttribute` to be wrapped.
+   */
+  def this(delegate: jfxirm.StyleAttribute[T]) = this(delegate, v => v, v => v.asInstanceOf[T])
+
+  /** The wrapped JavaFX attribute, typed for passing JavaFX values. */
+  private[model] def jfxAttribute: jfxirm.StyleAttribute[AnyRef] = delegate.asInstanceOf[jfxirm.StyleAttribute[AnyRef]]
+
+  /** Converts a value to the JavaFX value type. */
+  private[model] def jfxValue(v: T): AnyRef = toJfxValue(v).asInstanceOf[AnyRef]
+
+  /** Converts a non `null` value from the JavaFX value type. */
+  private[model] def sfxValue(v: Any): T = toSfxValue(v)
 
   /** The attribute name. */
   def name: String = delegate.getName
 
-  /** The class corresponding to the attribute value. */
-  def valueType: Class[T] = delegate.getType
+  /** The class of the attribute value in JavaFX, for instance, `java.lang.Boolean` for `StyleAttributeMap.Bold`. */
+  def valueType: Class[?] = delegate.getType
 
   /** Returns `true` if this instance is a character attribute. */
   def isCharacterAttribute: Boolean = delegate.isCharacterAttribute

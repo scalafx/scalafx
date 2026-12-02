@@ -34,6 +34,11 @@ import scalafx.delegate.SFXDelegate
 import scala.language.implicitConversions
 
 object SelectionSegment {
+
+  /** Converts JavaFX `SelectionSegment` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxSelectionSegment2sfx(v: jfxir.SelectionSegment): SelectionSegment =
+    if (v != null) new SelectionSegment(v) else null
+
   implicit def sfxSelectionSegment2jfx(v: SelectionSegment): jfxir.SelectionSegment =
     if (v != null) v.delegate else null
 }

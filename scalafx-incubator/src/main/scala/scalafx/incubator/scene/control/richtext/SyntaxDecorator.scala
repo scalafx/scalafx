@@ -36,6 +36,11 @@ import scalafx.incubator.scene.control.richtext.model.{CodeTextModel, RichParagr
 import scala.language.implicitConversions
 
 object SyntaxDecorator {
+
+  /** Converts JavaFX `SyntaxDecorator` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxSyntaxDecorator2sfx(v: jfxir.SyntaxDecorator): SyntaxDecorator =
+    if (v != null) new SyntaxDecorator(v) else null
+
   implicit def sfxSyntaxDecorator2jfx(v: SyntaxDecorator): jfxir.SyntaxDecorator = if (v != null) v.delegate else null
 
   /**

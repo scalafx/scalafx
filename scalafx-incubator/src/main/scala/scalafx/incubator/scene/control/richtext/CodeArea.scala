@@ -33,7 +33,6 @@ import jfx.incubator.scene.control.richtext as jfxir
 import scalafx.CoreIncludes.*
 import scalafx.beans.property.{BooleanProperty, DoubleProperty, IntegerProperty, ObjectProperty}
 import scalafx.delegate.SFXDelegate
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.CodeTextModel
 import scalafx.scene.text.Font
 import scalafx.util.JavaConverters.*
@@ -42,6 +41,11 @@ import scala.collection.mutable
 import scala.language.implicitConversions
 
 object CodeArea {
+
+  /** Converts JavaFX `CodeArea` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxCodeArea2sfx(v: jfxir.CodeArea): CodeArea =
+    if (v != null) new CodeArea(v) else null
+
   implicit def sfxCodeArea2jfx(v: CodeArea): jfxir.CodeArea = if (v != null) v.delegate else null
 
   /** The CSS metadata associated with this class. */

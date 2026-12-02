@@ -31,7 +31,13 @@ import jfx.incubator.scene.control.richtext.model as jfxirm
 import scalafx.CoreIncludes.*
 import scalafx.delegate.{SFXEnumDelegate, SFXEnumDelegateCompanion}
 
+import scala.language.implicitConversions
+
 object ParagraphDirection extends SFXEnumDelegateCompanion[jfxirm.ParagraphDirection, ParagraphDirection] {
+
+  /** Converts JavaFX `ParagraphDirection` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxParagraphDirection2sfx(v: jfxirm.ParagraphDirection): ParagraphDirection =
+    jfxEnum2sfx(v)
 
   /** Left-to-right paragraph direction. */
   case object LeftToRight extends ParagraphDirection(jfxirm.ParagraphDirection.LEFT_TO_RIGHT)

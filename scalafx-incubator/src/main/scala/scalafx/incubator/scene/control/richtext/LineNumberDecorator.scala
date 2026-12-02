@@ -35,6 +35,11 @@ import java.text.DecimalFormat
 import scala.language.implicitConversions
 
 object LineNumberDecorator {
+
+  /** Converts JavaFX `LineNumberDecorator` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxLineNumberDecorator2sfx(v: jfxir.LineNumberDecorator): LineNumberDecorator =
+    if (v != null) new LineNumberDecorator(v) else null
+
   implicit def sfxLineNumberDecorator2jfx(v: LineNumberDecorator): jfxir.LineNumberDecorator =
     if (v != null) v.delegate else null
 }

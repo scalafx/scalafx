@@ -37,7 +37,6 @@ import scalafx.CoreIncludes.*
 import scalafx.beans.property.{BooleanProperty, ObjectProperty, ReadOnlyBooleanProperty, ReadOnlyObjectProperty}
 import scalafx.delegate.SFXDelegate
 import scalafx.geometry.Insets
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.{StyleAttributeMap, StyledInput, StyledTextModel}
 import scalafx.scene.control.Control
 import scalafx.scene.input.DataFormat
@@ -49,6 +48,11 @@ import scala.collection.mutable
 import scala.language.implicitConversions
 
 object RichTextArea {
+
+  /** Converts JavaFX `RichTextArea` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxRichTextArea2sfx(v: jfxir.RichTextArea): RichTextArea =
+    if (v != null) new RichTextArea(v) else null
+
   implicit def sfxRichTextArea2jfx(v: RichTextArea): jfxir.RichTextArea = if (v != null) v.delegate else null
 
   /** The CSS metadata associated with this class. */

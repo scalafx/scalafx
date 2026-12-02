@@ -35,6 +35,11 @@ import scalafx.scene.Node
 import scala.language.implicitConversions
 
 object EmbeddedImage {
+
+  /** Converts JavaFX `EmbeddedImage` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxEmbeddedImage2sfx(v: jfxirm.EmbeddedImage): EmbeddedImage =
+    if (v != null) new EmbeddedImage(v) else null
+
   implicit def sfxEmbeddedImage2jfx(v: EmbeddedImage): jfxirm.EmbeddedImage = if (v != null) v.delegate else null
 
   /**

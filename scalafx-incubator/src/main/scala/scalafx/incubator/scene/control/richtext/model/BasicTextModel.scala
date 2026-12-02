@@ -35,6 +35,11 @@ import scalafx.incubator.scene.control.richtext.TextPos
 import scala.language.implicitConversions
 
 object BasicTextModel {
+
+  /** Converts JavaFX `BasicTextModel` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxBasicTextModel2sfx(v: jfxirm.BasicTextModel): BasicTextModel =
+    if (v != null) new BasicTextModel(v) else null
+
   implicit def sfxBasicTextModel2jfx(v: BasicTextModel): jfxirm.BasicTextModel = if (v != null) v.delegate else null
 }
 

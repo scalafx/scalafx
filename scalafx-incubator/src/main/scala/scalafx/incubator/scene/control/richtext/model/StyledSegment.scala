@@ -39,6 +39,11 @@ import java.util.function.Supplier
 import scala.language.implicitConversions
 
 object StyledSegment {
+
+  /** Converts JavaFX `StyledSegment` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxStyledSegment2sfx(v: jfxirm.StyledSegment): StyledSegment =
+    if (v != null) new StyledSegment(v) else null
+
   implicit def sfxStyledSegment2jfx(v: StyledSegment): jfxirm.StyledSegment = if (v != null) v.delegate else null
 
   /** A styled segment that represents a line break. */
@@ -120,6 +125,10 @@ object StyledSegment {
    * Type of the styled segment.
    */
   object Type extends SFXEnumDelegateCompanion[jfxirm.StyledSegment.Type, Type] {
+
+    /** Converts JavaFX `StyledSegment.Type` to ScalaFX, found without an import. `null` is converted to `null`. */
+    implicit def jfxStyledSegmentType2sfx(v: jfxirm.StyledSegment.Type): Type =
+      jfxEnum2sfx(v)
 
     /** Identifies a segment which contains the document properties. */
     case object DocumentProperties extends Type(jfxirm.StyledSegment.Type.DOCUMENT_PROPERTIES)

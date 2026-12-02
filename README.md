@@ -178,8 +178,7 @@ depend on it.
 libraryDependencies += "org.scalafx" %% "scalafx-incubator" % "27.0.0-R39"
 ```
 
-Incubator implicit conversions are not included in `scalafx.Includes`, import them explicitly with
-`import scalafx.incubator.scene.control.richtext.RichTextIncludes.*`. Note that JavaFX incubator features are not
+The incubator does not need any import of implicit conversions in a typical use. Note that JavaFX incubator features are not
 final, their API may change in future releases. See [scalafx-incubator/README.md](scalafx-incubator/README.md) for
 details and an example.
 

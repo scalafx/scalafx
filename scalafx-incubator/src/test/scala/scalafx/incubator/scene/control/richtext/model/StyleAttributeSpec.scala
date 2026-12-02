@@ -29,20 +29,19 @@ package scalafx.incubator.scene.control.richtext.model
 
 import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.*
 import scalafx.incubator.scene.control.richtext.*
 import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}
 
 class StyleAttributeSpec
-    extends SimpleSFXDelegateSpec[jfxirm.StyleAttribute[java.lang.Boolean], StyleAttribute[java.lang.Boolean]](
-      classOf[jfxirm.StyleAttribute[java.lang.Boolean]],
-      classOf[StyleAttribute[java.lang.Boolean]]
+    extends SimpleSFXDelegateSpec[jfxirm.StyleAttribute[?], StyleAttribute[?]](
+      classOf[jfxirm.StyleAttribute[?]],
+      classOf[StyleAttribute[?]]
     )
     with RunOnApplicationThread {
 
-  override protected def getScalaClassInstance: StyleAttribute[java.lang.Boolean] =
-    new StyleAttribute[java.lang.Boolean](getJavaClassInstance)
+  override protected def getScalaClassInstance: StyleAttribute[?] =
+    new StyleAttribute[java.lang.Boolean](jfxirm.StyleAttributeMap.BOLD)
 
-  override protected def getJavaClassInstance: jfxirm.StyleAttribute[java.lang.Boolean] = jfxirm.StyleAttributeMap.BOLD
+  override protected def getJavaClassInstance: jfxirm.StyleAttribute[?] = jfxirm.StyleAttributeMap.BOLD
 }

@@ -32,7 +32,6 @@ import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.collections.ObservableBuffer
 import scalafx.geometry.Insets
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.StyleAttributeMap
 import scalafx.incubator.scene.control.richtext.{LineNumberDecorator, RichTextArea, SelectionSegment, TextPos}
 import scalafx.scene.Scene

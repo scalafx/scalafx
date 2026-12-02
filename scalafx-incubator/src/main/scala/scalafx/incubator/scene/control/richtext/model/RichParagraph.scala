@@ -38,6 +38,11 @@ import java.util.function.Supplier
 import scala.language.implicitConversions
 
 object RichParagraph {
+
+  /** Converts JavaFX `RichParagraph` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxRichParagraph2sfx(v: jfxirm.RichParagraph): RichParagraph =
+    if (v != null) new RichParagraph(v) else null
+
   implicit def sfxRichParagraph2jfx(v: RichParagraph): jfxirm.RichParagraph = if (v != null) v.delegate else null
 
   /**
@@ -61,6 +66,11 @@ object RichParagraph {
   def builder(): Builder = new Builder(jfxirm.RichParagraph.builder())
 
   object Builder {
+
+    /** Converts JavaFX `RichParagraph.Builder` to ScalaFX, found without an import. `null` is converted to `null`. */
+    implicit def jfxRichParagraphBuilder2sfx(v: jfxirm.RichParagraph.Builder): Builder =
+      if (v != null) new Builder(v) else null
+
     implicit def sfxBuilder2jfx(v: Builder): jfxirm.RichParagraph.Builder = if (v != null) v.delegate else null
   }
 

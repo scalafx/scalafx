@@ -30,7 +30,6 @@ package scalafx.incubator.richtext
 import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.{RichParagraph, StyleAttributeMap}
 import scalafx.incubator.scene.control.richtext.{CodeArea, SyntaxDecorator}
 import scalafx.scene.Scene

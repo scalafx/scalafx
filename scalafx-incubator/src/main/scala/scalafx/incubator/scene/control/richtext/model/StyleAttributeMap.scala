@@ -39,6 +39,11 @@ import java.lang.{Boolean as JBoolean, Double as JDouble}
 import scala.language.implicitConversions
 
 object StyleAttributeMap {
+
+  /** Converts JavaFX `StyleAttributeMap` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxStyleAttributeMap2sfx(v: jfxirm.StyleAttributeMap): StyleAttributeMap =
+    if (v != null) new StyleAttributeMap(v) else null
+
   implicit def sfxStyleAttributeMap2jfx(v: StyleAttributeMap): jfxirm.StyleAttributeMap =
     if (v != null) v.delegate else null
 
@@ -50,57 +55,16 @@ object StyleAttributeMap {
    *
    * {{{
    *   val bold = StyleAttributeMap.of(StyleAttributeMap.Bold, true)
+   *   val red  = StyleAttributeMap.of(StyleAttributeMap.TextColor, Color.Red)
    * }}}
    *
    * @param attribute the attribute, for instance, [[StyleAttributeMap.Bold]]
-   * @param value     the attribute value
-   * @tparam V the attribute value type
+   * @param value     the attribute value, of the attribute's Scala value type
+   * @tparam T the attribute value type
    * @return the new instance
    */
-  def of[V](attribute: jfxirm.StyleAttribute[V], value: V): StyleAttributeMap =
-    new StyleAttributeMap(jfxirm.StyleAttributeMap.of(attribute, value))
-
-  /**
-   * Convenience method creates the instance with a single boolean attribute.
-   *
-   * {{{
-   *   val bold = StyleAttributeMap.of(StyleAttributeMap.Bold, true)
-   * }}}
-   *
-   * @param attribute the boolean attribute, for instance, [[StyleAttributeMap.Bold]]
-   * @param value     the attribute value
-   * @return the new instance
-   */
-  def of(attribute: jfxirm.StyleAttribute[JBoolean], value: Boolean): StyleAttributeMap =
-    of[JBoolean](attribute, JBoolean.valueOf(value))
-
-  /**
-   * Convenience method creates the instance with a single numeric attribute.
-   *
-   * {{{
-   *   val size = StyleAttributeMap.of(StyleAttributeMap.FontSize, 24)
-   * }}}
-   *
-   * @param attribute the numeric attribute, for instance, [[StyleAttributeMap.FontSize]]
-   * @param value     the attribute value
-   * @return the new instance
-   */
-  def of(attribute: jfxirm.StyleAttribute[JDouble], value: Double): StyleAttributeMap =
-    of[JDouble](attribute, JDouble.valueOf(value))
-
-  /**
-   * Convenience method creates the instance with a single color attribute.
-   *
-   * {{{
-   *   val red = StyleAttributeMap.of(StyleAttributeMap.TextColor, Color.Red)
-   * }}}
-   *
-   * @param attribute the color attribute, for instance, [[StyleAttributeMap.TextColor]]
-   * @param value     the attribute value
-   * @return the new instance
-   */
-  def of(attribute: jfxirm.StyleAttribute[jfxsp.Color], value: Color): StyleAttributeMap =
-    of[jfxsp.Color](attribute, value.delegate)
+  def of[T](attribute: StyleAttribute[T], value: T): StyleAttributeMap =
+    new StyleAttributeMap(jfxirm.StyleAttributeMap.of(attribute.jfxAttribute, attribute.jfxValue(value)))
 
   /**
    * Creates a new builder.
@@ -116,6 +80,11 @@ object StyleAttributeMap {
   def builder(): Builder = new Builder(jfxirm.StyleAttributeMap.builder())
 
   object Builder {
+
+    /** Converts JavaFX `StyleAttributeMap.Builder` to ScalaFX, found without an import. `null` is converted to `null`. */
+    implicit def jfxStyleAttributeMapBuilder2sfx(v: jfxirm.StyleAttributeMap.Builder): Builder =
+      if (v != null) new Builder(v) else null
+
     implicit def sfxBuilder2jfx(v: Builder): jfxirm.StyleAttributeMap.Builder = if (v != null) v.delegate else null
   }
 
@@ -134,41 +103,19 @@ object StyleAttributeMap {
     def build(): StyleAttributeMap = new StyleAttributeMap(delegate.build())
 
     /**
-     * Sets the value for the specified attribute. This method will throw an `IllegalArgumentException`
-     * if the value cannot be cast to the type specified by the attribute.
+     * Sets the value for the specified attribute.
+     *
+     * {{{
+     *   builder.set(StyleAttributeMap.FontSize, 24.0).set(StyleAttributeMap.TextColor, Color.Red)
+     * }}}
      *
      * @param attribute the attribute
-     * @param value     the attribute value
-     * @tparam V the attribute value type
+     * @param value     the attribute value, of the attribute's Scala value type
+     * @tparam T the attribute value type
      */
-    def set[V](attribute: jfxirm.StyleAttribute[V], value: V): Builder = { delegate.set(attribute, value); this }
-
-    /**
-     * Sets the value for the specified boolean attribute.
-     *
-     * @param attribute the attribute
-     * @param value     the attribute value
-     */
-    def set(attribute: jfxirm.StyleAttribute[JBoolean], value: Boolean): Builder =
-      set[JBoolean](attribute, JBoolean.valueOf(value))
-
-    /**
-     * Sets the value for the specified numeric attribute.
-     *
-     * @param attribute the attribute
-     * @param value     the attribute value
-     */
-    def set(attribute: jfxirm.StyleAttribute[JDouble], value: Double): Builder =
-      set[JDouble](attribute, JDouble.valueOf(value))
-
-    /**
-     * Sets the value for the specified color attribute.
-     *
-     * @param attribute the attribute
-     * @param value     the attribute value
-     */
-    def set(attribute: jfxirm.StyleAttribute[jfxsp.Color], value: Color): Builder =
-      set[jfxsp.Color](attribute, value.delegate)
+    def set[T](attribute: StyleAttribute[T], value: T): Builder = {
+      delegate.set(attribute.jfxAttribute, attribute.jfxValue(value)); this
+    }
 
     /**
      * Merges the specified attributes with the attributes in this builder.
@@ -239,98 +186,189 @@ object StyleAttributeMap {
     def setUnderline(on: Boolean): Builder = { delegate.setUnderline(on); this }
   }
 
-  // Standard attributes.
-  // They are JavaFX `StyleAttribute`s, use implicit conversion or `new StyleAttribute(...)` to get ScalaFX wrapper.
+  // Converters of the standard attributes. In this object, names like `TextAlignment` refer to attributes,
+  // so classes are fully qualified.
+  private def boolean(a: jfxirm.StyleAttribute[JBoolean]): StyleAttribute[Boolean] =
+    StyleAttribute.converted[Boolean, JBoolean](a, JBoolean.valueOf, _.booleanValue)
+  private def double(a: jfxirm.StyleAttribute[JDouble]): StyleAttribute[Double] =
+    StyleAttribute.converted[Double, JDouble](a, JDouble.valueOf, _.doubleValue)
+  private def plain(a: jfxirm.StyleAttribute[String]): StyleAttribute[String]     = new StyleAttribute[String](a)
+  private def color(a: jfxirm.StyleAttribute[jfxsp.Color]): StyleAttribute[Color] =
+    StyleAttribute.converted[Color, jfxsp.Color](a, c => if (c != null) c.delegate else null, new Color(_))
+  private def embeddedImage(a: jfxirm.StyleAttribute[jfxirm.EmbeddedImage])
+    : StyleAttribute[scalafx.incubator.scene.control.richtext.model.EmbeddedImage] =
+    StyleAttribute.converted(
+      a,
+      i => if (i != null) i.delegate else null,
+      new scalafx.incubator.scene.control.richtext.model.EmbeddedImage(_)
+    )
+  private def paragraphDirection(a: jfxirm.StyleAttribute[jfxirm.ParagraphDirection])
+    : StyleAttribute[scalafx.incubator.scene.control.richtext.model.ParagraphDirection] =
+    StyleAttribute.converted(
+      a,
+      d => if (d != null) d.delegate else null,
+      scalafx.incubator.scene.control.richtext.model.ParagraphDirection.jfxEnum2sfx
+    )
+  private def tabStops(a: jfxirm.StyleAttribute[jfxirm.TabStops])
+    : StyleAttribute[scalafx.incubator.scene.control.richtext.model.TabStops] =
+    StyleAttribute.converted(
+      a,
+      t => if (t != null) t.delegate else null,
+      new scalafx.incubator.scene.control.richtext.model.TabStops(_)
+    )
+  private def textAlignment(a: jfxirm.StyleAttribute[jfxst.TextAlignment])
+    : StyleAttribute[scalafx.scene.text.TextAlignment] =
+    StyleAttribute.converted(a, t => if (t != null) t.delegate else null, scalafx.scene.text.TextAlignment.jfxEnum2sfx)
+
+  // Standard attributes, with Scala value types
 
   /** Paragraph background color attribute. */
-  val Background: jfxirm.StyleAttribute[jfxsp.Color] = jfxirm.StyleAttributeMap.BACKGROUND
+  val Background: StyleAttribute[Color] =
+    color(jfxirm.StyleAttributeMap.BACKGROUND)
 
   /** Bullet point paragraph attribute. */
-  val Bullet: jfxirm.StyleAttribute[String] = jfxirm.StyleAttributeMap.BULLET
+  val Bullet: StyleAttribute[String] =
+    plain(jfxirm.StyleAttributeMap.BULLET)
 
   /** Bold font attribute. */
-  val Bold: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.BOLD
+  val Bold: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.BOLD)
 
   /**
    * Embedded image character attribute.
    *
    * @since JavaFX 27 (incubator)
    */
-  val EmbeddedImage: jfxirm.StyleAttribute[jfxirm.EmbeddedImage] = jfxirm.StyleAttributeMap.EMBEDDED_IMAGE
+  val EmbeddedImage: StyleAttribute[scalafx.incubator.scene.control.richtext.model.EmbeddedImage] =
+    embeddedImage(jfxirm.StyleAttributeMap.EMBEDDED_IMAGE)
 
   /** First line indent paragraph attribute, in pixels. */
-  val FirstLineIndent: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.FIRST_LINE_INDENT
+  val FirstLineIndent: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.FIRST_LINE_INDENT)
 
   /** Font family attribute. */
-  val FontFamily: jfxirm.StyleAttribute[String] = jfxirm.StyleAttributeMap.FONT_FAMILY
+  val FontFamily: StyleAttribute[String] =
+    plain(jfxirm.StyleAttributeMap.FONT_FAMILY)
 
   /** Font size attribute, in pixels. */
-  val FontSize: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.FONT_SIZE
+  val FontSize: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.FONT_SIZE)
 
   /** Italic font attribute. */
-  val Italic: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.ITALIC
+  val Italic: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.ITALIC)
 
   /** Line spacing paragraph attribute. */
-  val LineSpacing: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.LINE_SPACING
+  val LineSpacing: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.LINE_SPACING)
 
   /** Paragraph direction attribute. */
-  val ParagraphDirection: jfxirm.StyleAttribute[jfxirm.ParagraphDirection] =
-    jfxirm.StyleAttributeMap.PARAGRAPH_DIRECTION
+  val ParagraphDirection: StyleAttribute[scalafx.incubator.scene.control.richtext.model.ParagraphDirection] =
+    paragraphDirection(jfxirm.StyleAttributeMap.PARAGRAPH_DIRECTION)
 
   /** Space above (margin) paragraph attribute. */
-  val SpaceAbove: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.SPACE_ABOVE
+  val SpaceAbove: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.SPACE_ABOVE)
 
   /** Space below (margin) paragraph attribute. */
-  val SpaceBelow: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.SPACE_BELOW
+  val SpaceBelow: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.SPACE_BELOW)
 
   /** Space to the left (margin) paragraph attribute. */
-  val SpaceLeft: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.SPACE_LEFT
+  val SpaceLeft: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.SPACE_LEFT)
 
   /** Space to the right (margin) paragraph attribute. */
-  val SpaceRight: jfxirm.StyleAttribute[JDouble] = jfxirm.StyleAttributeMap.SPACE_RIGHT
+  val SpaceRight: StyleAttribute[Double] =
+    double(jfxirm.StyleAttributeMap.SPACE_RIGHT)
 
   /** Strike-through style attribute. */
-  val StrikeThrough: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.STRIKE_THROUGH
+  val StrikeThrough: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.STRIKE_THROUGH)
 
   /**
    * Tab stops paragraph attribute.
    *
    * @since JavaFX 27 (incubator)
    */
-  val TabStops: jfxirm.StyleAttribute[jfxirm.TabStops] = jfxirm.StyleAttributeMap.TAB_STOPS
+  val TabStops: StyleAttribute[scalafx.incubator.scene.control.richtext.model.TabStops] =
+    tabStops(jfxirm.StyleAttributeMap.TAB_STOPS)
 
   /** Text alignment paragraph attribute. */
-  val TextAlignment: jfxirm.StyleAttribute[jfxst.TextAlignment] = jfxirm.StyleAttributeMap.TEXT_ALIGNMENT
+  val TextAlignment: StyleAttribute[scalafx.scene.text.TextAlignment] =
+    textAlignment(jfxirm.StyleAttributeMap.TEXT_ALIGNMENT)
 
   /** Text color attribute. */
-  val TextColor: jfxirm.StyleAttribute[jfxsp.Color] = jfxirm.StyleAttributeMap.TEXT_COLOR
+  val TextColor: StyleAttribute[Color] =
+    color(jfxirm.StyleAttributeMap.TEXT_COLOR)
 
   /** Text highlight attribute 1, styled with CSS `.text-highlight-1`, since JavaFX 27. */
-  val TextHighlight1: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_1
+  val TextHighlight1: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_1)
 
   /** Text highlight attribute 2, styled with CSS `.text-highlight-2`, since JavaFX 27. */
-  val TextHighlight2: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_2
+  val TextHighlight2: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_2)
 
   /** Text highlight attribute 3, styled with CSS `.text-highlight-3`, since JavaFX 27. */
-  val TextHighlight3: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_3
+  val TextHighlight3: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_3)
 
   /** Text highlight attribute 4, styled with CSS `.text-highlight-4`, since JavaFX 27. */
-  val TextHighlight4: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_4
+  val TextHighlight4: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_4)
 
   /** Text highlight attribute 5, styled with CSS `.text-highlight-5`, since JavaFX 27. */
-  val TextHighlight5: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_5
+  val TextHighlight5: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.TEXT_HIGHLIGHT_5)
 
   /** Underline style attribute. */
-  val Underline: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.UNDERLINE
+  val Underline: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.UNDERLINE)
 
   /** Wavy underline attribute 1, styled with CSS `.wavy-underline-1`, since JavaFX 27. */
-  val WavyUnderline1: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.WAVY_UNDERLINE_1
+  val WavyUnderline1: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.WAVY_UNDERLINE_1)
 
   /** Wavy underline attribute 2, styled with CSS `.wavy-underline-2`, since JavaFX 27. */
-  val WavyUnderline2: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.WAVY_UNDERLINE_2
+  val WavyUnderline2: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.WAVY_UNDERLINE_2)
 
   /** Wavy underline attribute 3, styled with CSS `.wavy-underline-3`, since JavaFX 27. */
-  val WavyUnderline3: jfxirm.StyleAttribute[JBoolean] = jfxirm.StyleAttributeMap.WAVY_UNDERLINE_3
+  val WavyUnderline3: StyleAttribute[Boolean] =
+    boolean(jfxirm.StyleAttributeMap.WAVY_UNDERLINE_3)
+
+  /** Standard attributes by their JavaFX attribute, used to give attributes read from JavaFX Scala value types. */
+  private[model] lazy val standardAttributes: Map[jfxirm.StyleAttribute[?], StyleAttribute[?]] =
+    Seq[StyleAttribute[?]](
+      Background,
+      Bullet,
+      Bold,
+      EmbeddedImage,
+      FirstLineIndent,
+      FontFamily,
+      FontSize,
+      Italic,
+      LineSpacing,
+      ParagraphDirection,
+      SpaceAbove,
+      SpaceBelow,
+      SpaceLeft,
+      SpaceRight,
+      StrikeThrough,
+      TabStops,
+      TextAlignment,
+      TextColor,
+      TextHighlight1,
+      TextHighlight2,
+      TextHighlight3,
+      TextHighlight4,
+      TextHighlight5,
+      Underline,
+      WavyUnderline1,
+      WavyUnderline2,
+      WavyUnderline3
+    ).map(a => a.delegate -> a).toMap
 }
 
 /**
@@ -351,21 +389,30 @@ class StyleAttributeMap(override val delegate: jfxirm.StyleAttributeMap) extends
   /**
    * Returns the attribute value, or `None` if no such attribute is present.
    *
+   * {{{
+   *   val size: Option[Double] = attributes.get(StyleAttributeMap.FontSize)
+   * }}}
+   *
    * @param attribute the attribute
-   * @tparam V the attribute value type
+   * @tparam T the attribute value type
    */
-  def get[V](attribute: jfxirm.StyleAttribute[V]): Option[V] = Option(delegate.get(attribute))
+  def get[T](attribute: StyleAttribute[T]): Option[T] = Option(delegate.get(attribute.delegate)).map(attribute.sfxValue)
 
   /**
    * Returns `true` if the attribute is present, even when its value is `null`.
    *
    * @param attribute the attribute
    */
-  def contains(attribute: jfxirm.StyleAttribute[_]): Boolean = delegate.contains(attribute)
+  def contains(attribute: StyleAttribute[?]): Boolean = delegate.contains(attribute.delegate)
 
-  /** The set of attributes present in this map. */
-  def attributes: Set[StyleAttribute[_]] =
-    delegate.getAttributes.asScala.map(a => new StyleAttribute(a): StyleAttribute[_]).toSet
+  /**
+   * The set of attributes present in this map.
+   * Standard attributes are returned with their Scala value types, as defined in [[StyleAttributeMap$ StyleAttributeMap]].
+   */
+  def attributes: Set[StyleAttribute[?]] =
+    delegate.getAttributes.asScala.map { a =>
+      StyleAttributeMap.standardAttributes.getOrElse(a, new StyleAttribute(a))
+    }.toSet
 
   /**
    * Combines the attributes from this instance with the specified attributes, returning a new instance.
@@ -379,7 +426,7 @@ class StyleAttributeMap(override val delegate: jfxirm.StyleAttributeMap) extends
    *
    * @param attribute the boolean attribute
    */
-  def getBoolean(attribute: jfxirm.StyleAttribute[JBoolean]): Boolean = delegate.getBoolean(attribute)
+  def getBoolean(attribute: StyleAttribute[Boolean]): Boolean = get(attribute).contains(true)
 
   /**
    * Returns the value of the numeric attribute, or `defaultValue` if the attribute is not present.
@@ -387,8 +434,8 @@ class StyleAttributeMap(override val delegate: jfxirm.StyleAttributeMap) extends
    * @param attribute    the numeric attribute
    * @param defaultValue the default value
    */
-  def getDouble(attribute: jfxirm.StyleAttribute[_ <: Number], defaultValue: Double): Double =
-    delegate.getDouble(attribute, defaultValue)
+  def getDouble(attribute: StyleAttribute[Double], defaultValue: Double): Double =
+    get(attribute).getOrElse(defaultValue)
 
   /** The paragraph background color, if set. */
   def background: Option[Color] = Option(delegate.getBackground).map(new Color(_))

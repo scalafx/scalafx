@@ -34,7 +34,6 @@ import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.geometry.Insets
 import scalafx.incubator.scene.control.richtext.RichTextArea
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.{SimpleViewOnlyStyledModel, StyleAttributeMap}
 import scalafx.scene.Scene
 import scalafx.scene.control.Button

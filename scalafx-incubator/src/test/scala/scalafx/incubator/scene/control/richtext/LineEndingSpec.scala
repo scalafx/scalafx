@@ -28,7 +28,6 @@
 package scalafx.incubator.scene.control.richtext
 
 import jfx.incubator.scene.control.richtext as jfxir
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.testutil.SFXEnumDelegateSpec
 
 class LineEndingSpec extends SFXEnumDelegateSpec[jfxir.LineEnding, LineEnding](

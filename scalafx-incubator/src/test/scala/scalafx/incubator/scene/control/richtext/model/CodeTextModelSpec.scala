@@ -29,7 +29,6 @@ package scalafx.incubator.scene.control.richtext.model
 
 import jfx.incubator.scene.control.richtext as jfxir
 import jfx.incubator.scene.control.richtext.model as jfxirm
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.*
 import scalafx.incubator.scene.control.richtext.*
 import scalafx.testutil.{RunOnApplicationThread, SimpleSFXDelegateSpec}

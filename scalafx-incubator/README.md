@@ -11,13 +11,13 @@ and `CodeArea` from the JavaFX module `jfx.incubator.richtext`:
 Consequently, the API of ScalaFX Incubator may change in future releases too.
 
 ScalaFX Incubator is published as a separate artifact, `scalafx-incubator`, so the core `scalafx` artifact does not
-depend on JavaFX incubator modules. It is available for Scala 3 only. It is not included in `scalafx.Includes`, its implicit conversions need to be
-imported explicitly:
+depend on JavaFX incubator modules. It is available for Scala 3 only.
 
-```scala
-import scalafx.Includes.*
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
-```
+Implicit conversions from JavaFX incubator classes to ScalaFX are defined in companion objects of the ScalaFX
+classes, they are found without an import when the expected type is a ScalaFX class, for instance
+`val pos: TextPos = jfxTextArea.getCaretPosition`. Calling a ScalaFX member directly on a JavaFX object needs
+the conversions imported, `import scalafx.incubator.scene.control.richtext.RichTextIncludes.*`.
+`RichTextIncludes` is not included in `scalafx.Includes`.
 
 ## What is wrapped
 
@@ -30,6 +30,9 @@ Package `scalafx.incubator.scene.control.richtext`:
 Package `scalafx.incubator.scene.control.richtext.model`:
 
 * `StyleAttributeMap` (with standard attributes like `StyleAttributeMap.Bold`), `StyleAttribute`
+  * standard attributes have Scala value types, for instance, `StyleAttributeMap.Bold` is `StyleAttribute[Boolean]`
+    and `StyleAttributeMap.TextColor` is `StyleAttribute[Color]` (ScalaFX `Color`), values are converted to and from
+    JavaFX: `attrs.get(StyleAttributeMap.FontSize)` returns `Option[Double]`
 * `RichParagraph`, `StyledSegment`, `StyledInput`, `ParagraphDirection`, `TabStops`, `EmbeddedImage`
 * models: `StyledTextModel`, `RichTextModel`, `BasicTextModel`, `CodeTextModel`, `SimpleViewOnlyStyledModel`
 
@@ -78,7 +81,6 @@ import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.geometry.Insets
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.model.StyleAttributeMap
 import scalafx.incubator.scene.control.richtext.{RichTextArea, SelectionSegment}
 import scalafx.scene.Scene

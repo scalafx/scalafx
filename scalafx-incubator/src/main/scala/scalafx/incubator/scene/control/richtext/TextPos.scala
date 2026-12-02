@@ -34,6 +34,11 @@ import scalafx.delegate.SFXDelegate
 import scala.language.implicitConversions
 
 object TextPos {
+
+  /** Converts JavaFX `TextPos` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxTextPos2sfx(v: jfxir.TextPos): TextPos =
+    if (v != null) new TextPos(v) else null
+
   implicit def sfxTextPos2jfx(v: TextPos): jfxir.TextPos = if (v != null) v.delegate else null
 
   /**

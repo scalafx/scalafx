@@ -34,13 +34,17 @@ import scalafx.CoreIncludes.*
 import scalafx.beans.property.ReadOnlyBooleanProperty
 import scalafx.delegate.SFXDelegate
 import scalafx.event.subscriptions.Subscription
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.incubator.scene.control.richtext.{LineEnding, Marker, TextPos}
 import scalafx.util.JavaConverters.*
 
 import scala.language.implicitConversions
 
 object StyledTextModel {
+
+  /** Converts JavaFX `StyledTextModel` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxStyledTextModel2sfx(v: jfxirm.StyledTextModel): StyledTextModel =
+    if (v != null) new StyledTextModel(v) else null
+
   implicit def sfxStyledTextModel2jfx(v: StyledTextModel): jfxirm.StyledTextModel = if (v != null) v.delegate else null
 }
 

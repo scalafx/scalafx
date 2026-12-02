@@ -35,6 +35,11 @@ import scalafx.delegate.SFXDelegate
 import scala.language.implicitConversions
 
 object RichTextModel {
+
+  /** Converts JavaFX `RichTextModel` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxRichTextModel2sfx(v: jfxirm.RichTextModel): RichTextModel =
+    if (v != null) new RichTextModel(v) else null
+
   implicit def sfxRichTextModel2jfx(v: RichTextModel): jfxirm.RichTextModel = if (v != null) v.delegate else null
 
   /**

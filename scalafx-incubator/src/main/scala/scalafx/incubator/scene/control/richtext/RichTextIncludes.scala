@@ -39,11 +39,9 @@ import scala.language.implicitConversions
  * `jfx.incubator.scene.control.richtext` and `jfx.incubator.scene.control.richtext.model`
  * to their ScalaFX counterparts.
  *
- * Note that `RichTextIncludes` is not a part of `scalafx.Includes`, it needs to be imported explicitly:
- * {{{
- *   import scalafx.Includes.*
- *   import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
- * }}}
+ * Importing `RichTextIncludes` is optional. The same conversions are defined in companion objects of the ScalaFX
+ * classes, for instance [[scalafx.incubator.scene.control.richtext.TextPos.jfxTextPos2sfx]], so they are
+ * found without an import. `RichTextIncludes` is not a part of `scalafx.Includes`.
  */
 object RichTextIncludes extends RichTextIncludes
 
@@ -55,95 +53,88 @@ object RichTextIncludes extends RichTextIncludes
 trait RichTextIncludes {
 
   /** Converts a JavaFX `CodeArea` instance to its ScalaFX counterpart. */
-  implicit def jfxCodeArea2sfx(v: jfxir.CodeArea): CodeArea = if (v != null) new CodeArea(v) else null
+  implicit def jfxCodeArea2sfx(v: jfxir.CodeArea): CodeArea = CodeArea.jfxCodeArea2sfx(v)
 
   /** Converts a JavaFX `LineEnding` instance to its ScalaFX counterpart. */
-  implicit def jfxLineEnding2sfx(v: jfxir.LineEnding): LineEnding = LineEnding.jfxEnum2sfx(v)
+  implicit def jfxLineEnding2sfx(v: jfxir.LineEnding): LineEnding = LineEnding.jfxLineEnding2sfx(v)
 
   /** Converts a JavaFX `LineNumberDecorator` instance to its ScalaFX counterpart. */
   implicit def jfxLineNumberDecorator2sfx(v: jfxir.LineNumberDecorator): LineNumberDecorator =
-    if (v != null) new LineNumberDecorator(v) else null
+    LineNumberDecorator.jfxLineNumberDecorator2sfx(v)
 
   /** Converts a JavaFX `Marker` instance to its ScalaFX counterpart. */
-  implicit def jfxMarker2sfx(v: jfxir.Marker): Marker = if (v != null) new Marker(v) else null
+  implicit def jfxMarker2sfx(v: jfxir.Marker): Marker = Marker.jfxMarker2sfx(v)
 
   /** Converts a JavaFX `RichTextArea` instance to its ScalaFX counterpart. */
-  implicit def jfxRichTextArea2sfx(v: jfxir.RichTextArea): RichTextArea = if (v != null) new RichTextArea(v) else null
+  implicit def jfxRichTextArea2sfx(v: jfxir.RichTextArea): RichTextArea = RichTextArea.jfxRichTextArea2sfx(v)
 
   /** Converts a JavaFX `SelectionSegment` instance to its ScalaFX counterpart. */
   implicit def jfxSelectionSegment2sfx(v: jfxir.SelectionSegment): SelectionSegment =
-    if (v != null) new SelectionSegment(v) else null
+    SelectionSegment.jfxSelectionSegment2sfx(v)
 
   /** Converts a JavaFX `SideDecorator` instance to its ScalaFX counterpart. */
-  implicit def jfxSideDecorator2sfx(v: jfxir.SideDecorator): SideDecorator =
-    if (v != null) new SideDecorator(v) else null
+  implicit def jfxSideDecorator2sfx(v: jfxir.SideDecorator): SideDecorator = SideDecorator.jfxSideDecorator2sfx(v)
 
   /** Converts a JavaFX `SyntaxDecorator` instance to its ScalaFX counterpart. */
   implicit def jfxSyntaxDecorator2sfx(v: jfxir.SyntaxDecorator): SyntaxDecorator =
-    if (v != null) new SyntaxDecorator(v) else null
+    SyntaxDecorator.jfxSyntaxDecorator2sfx(v)
 
   /** Converts a JavaFX `TextPos` instance to its ScalaFX counterpart. */
-  implicit def jfxTextPos2sfx(v: jfxir.TextPos): TextPos = if (v != null) new TextPos(v) else null
+  implicit def jfxTextPos2sfx(v: jfxir.TextPos): TextPos = TextPos.jfxTextPos2sfx(v)
 
   /** Converts a JavaFX `BasicTextModel` instance to its ScalaFX counterpart. */
-  implicit def jfxBasicTextModel2sfx(v: jfxirm.BasicTextModel): BasicTextModel =
-    if (v != null) new BasicTextModel(v) else null
+  implicit def jfxBasicTextModel2sfx(v: jfxirm.BasicTextModel): BasicTextModel = BasicTextModel.jfxBasicTextModel2sfx(v)
 
   /** Converts a JavaFX `CodeTextModel` instance to its ScalaFX counterpart. */
-  implicit def jfxCodeTextModel2sfx(v: jfxirm.CodeTextModel): CodeTextModel =
-    if (v != null) new CodeTextModel(v) else null
+  implicit def jfxCodeTextModel2sfx(v: jfxirm.CodeTextModel): CodeTextModel = CodeTextModel.jfxCodeTextModel2sfx(v)
 
   /** Converts a JavaFX `EmbeddedImage` instance to its ScalaFX counterpart. */
-  implicit def jfxEmbeddedImage2sfx(v: jfxirm.EmbeddedImage): EmbeddedImage =
-    if (v != null) new EmbeddedImage(v) else null
+  implicit def jfxEmbeddedImage2sfx(v: jfxirm.EmbeddedImage): EmbeddedImage = EmbeddedImage.jfxEmbeddedImage2sfx(v)
 
   /** Converts a JavaFX `ParagraphDirection` instance to its ScalaFX counterpart. */
   implicit def jfxParagraphDirection2sfx(v: jfxirm.ParagraphDirection): ParagraphDirection =
-    ParagraphDirection.jfxEnum2sfx(v)
+    ParagraphDirection.jfxParagraphDirection2sfx(v)
 
   /** Converts a JavaFX `RichParagraph` instance to its ScalaFX counterpart. */
-  implicit def jfxRichParagraph2sfx(v: jfxirm.RichParagraph): RichParagraph =
-    if (v != null) new RichParagraph(v) else null
+  implicit def jfxRichParagraph2sfx(v: jfxirm.RichParagraph): RichParagraph = RichParagraph.jfxRichParagraph2sfx(v)
 
   /** Converts a JavaFX `RichParagraph.Builder` instance to its ScalaFX counterpart. */
   implicit def jfxRichParagraphBuilder2sfx(v: jfxirm.RichParagraph.Builder): RichParagraph.Builder =
-    if (v != null) new RichParagraph.Builder(v) else null
+    RichParagraph.Builder.jfxRichParagraphBuilder2sfx(v)
 
   /** Converts a JavaFX `RichTextModel` instance to its ScalaFX counterpart. */
-  implicit def jfxRichTextModel2sfx(v: jfxirm.RichTextModel): RichTextModel =
-    if (v != null) new RichTextModel(v) else null
+  implicit def jfxRichTextModel2sfx(v: jfxirm.RichTextModel): RichTextModel = RichTextModel.jfxRichTextModel2sfx(v)
 
   /** Converts a JavaFX `SimpleViewOnlyStyledModel` instance to its ScalaFX counterpart. */
   implicit def jfxSimpleViewOnlyStyledModel2sfx(v: jfxirm.SimpleViewOnlyStyledModel): SimpleViewOnlyStyledModel =
-    if (v != null) new SimpleViewOnlyStyledModel(v) else null
+    SimpleViewOnlyStyledModel.jfxSimpleViewOnlyStyledModel2sfx(v)
 
   /** Converts a JavaFX `StyleAttributeMap` instance to its ScalaFX counterpart. */
   implicit def jfxStyleAttributeMap2sfx(v: jfxirm.StyleAttributeMap): StyleAttributeMap =
-    if (v != null) new StyleAttributeMap(v) else null
+    StyleAttributeMap.jfxStyleAttributeMap2sfx(v)
 
   /** Converts a JavaFX `StyleAttributeMap.Builder` instance to its ScalaFX counterpart. */
   implicit def jfxStyleAttributeMapBuilder2sfx(v: jfxirm.StyleAttributeMap.Builder): StyleAttributeMap.Builder =
-    if (v != null) new StyleAttributeMap.Builder(v) else null
+    StyleAttributeMap.Builder.jfxStyleAttributeMapBuilder2sfx(v)
 
   /** Converts a JavaFX `StyledInput` instance to its ScalaFX counterpart. */
-  implicit def jfxStyledInput2sfx(v: jfxirm.StyledInput): StyledInput = if (v != null) new StyledInput(v) else null
+  implicit def jfxStyledInput2sfx(v: jfxirm.StyledInput): StyledInput = StyledInput.jfxStyledInput2sfx(v)
 
   /** Converts a JavaFX `StyledSegment` instance to its ScalaFX counterpart. */
-  implicit def jfxStyledSegment2sfx(v: jfxirm.StyledSegment): StyledSegment =
-    if (v != null) new StyledSegment(v) else null
+  implicit def jfxStyledSegment2sfx(v: jfxirm.StyledSegment): StyledSegment = StyledSegment.jfxStyledSegment2sfx(v)
 
   /** Converts a JavaFX `StyledSegment.Type` instance to its ScalaFX counterpart. */
   implicit def jfxStyledSegmentType2sfx(v: jfxirm.StyledSegment.Type): StyledSegment.Type =
-    StyledSegment.Type.jfxEnum2sfx(v)
+    StyledSegment.Type.jfxStyledSegmentType2sfx(v)
 
   /** Converts a JavaFX `StyledTextModel` instance to its ScalaFX counterpart. */
   implicit def jfxStyledTextModel2sfx(v: jfxirm.StyledTextModel): StyledTextModel =
-    if (v != null) new StyledTextModel(v) else null
+    StyledTextModel.jfxStyledTextModel2sfx(v)
 
   /** Converts a JavaFX `TabStops` instance to its ScalaFX counterpart. */
-  implicit def jfxTabStops2sfx(v: jfxirm.TabStops): TabStops = if (v != null) new TabStops(v) else null
+  implicit def jfxTabStops2sfx(v: jfxirm.TabStops): TabStops = TabStops.jfxTabStops2sfx(v)
 
   /** Converts a JavaFX `StyleAttribute` instance to its ScalaFX counterpart. */
   implicit def jfxStyleAttribute2sfx[T](v: jfxirm.StyleAttribute[T]): StyleAttribute[T] =
-    if (v != null) new StyleAttribute[T](v) else null
+    StyleAttribute.jfxStyleAttribute2sfx(v)
 }

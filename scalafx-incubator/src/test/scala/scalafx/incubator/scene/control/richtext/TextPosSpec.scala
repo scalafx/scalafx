@@ -29,7 +29,6 @@ package scalafx.incubator.scene.control.richtext
 
 import jfx.incubator.scene.control.richtext as jfxir
 import org.scalatest.matchers.should.Matchers.*
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.testutil.SimpleSFXDelegateSpec
 
 class TextPosSpec extends SimpleSFXDelegateSpec[jfxir.TextPos, TextPos](classOf[jfxir.TextPos], classOf[TextPos]) {

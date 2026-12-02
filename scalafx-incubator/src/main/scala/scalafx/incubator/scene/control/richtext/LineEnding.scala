@@ -31,7 +31,13 @@ import jfx.incubator.scene.control.richtext as jfxir
 import scalafx.CoreIncludes.*
 import scalafx.delegate.{SFXEnumDelegate, SFXEnumDelegateCompanion}
 
+import scala.language.implicitConversions
+
 object LineEnding extends SFXEnumDelegateCompanion[jfxir.LineEnding, LineEnding] {
+
+  /** Converts JavaFX `LineEnding` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxLineEnding2sfx(v: jfxir.LineEnding): LineEnding =
+    jfxEnum2sfx(v)
 
   /** Carriage return, `"\r"`. */
   case object CR extends LineEnding(jfxir.LineEnding.CR)

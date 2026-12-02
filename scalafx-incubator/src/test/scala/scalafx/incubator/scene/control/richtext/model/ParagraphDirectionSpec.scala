@@ -28,7 +28,6 @@
 package scalafx.incubator.scene.control.richtext.model
 
 import jfx.incubator.scene.control.richtext.model as jfxirm
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
 import scalafx.testutil.SFXEnumDelegateSpec
 
 class ParagraphDirectionSpec extends SFXEnumDelegateSpec[jfxirm.ParagraphDirection, ParagraphDirection](

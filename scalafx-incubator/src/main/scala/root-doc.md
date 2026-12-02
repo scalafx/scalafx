@@ -11,9 +11,8 @@ for instance [[scalafx.incubator.scene.control.richtext]] corresponds to `jfx.in
 
 ## Usage
 
-ScalaFX Incubator is not included in `scalafx.Includes`, its implicit conversions need to be imported explicitly:
-
-```scala
-import scalafx.Includes.*
-import scalafx.incubator.scene.control.richtext.RichTextIncludes.*
-```
+Implicit conversions from JavaFX incubator classes to ScalaFX are defined in companion objects of the ScalaFX
+classes, they are found without an import when the expected type is a ScalaFX class, for instance
+`val pos: TextPos = jfxTextArea.getCaretPosition`. Calling a ScalaFX member directly on a JavaFX object needs
+the conversions imported, `import scalafx.incubator.scene.control.richtext.RichTextIncludes.*`.
+[[scalafx.incubator.scene.control.richtext.RichTextIncludes RichTextIncludes]] is not included in `scalafx.Includes`.

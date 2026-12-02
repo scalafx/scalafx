@@ -35,6 +35,11 @@ import scalafx.delegate.SFXDelegate
 import scala.language.implicitConversions
 
 object Marker {
+
+  /** Converts JavaFX `Marker` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxMarker2sfx(v: jfxir.Marker): Marker =
+    if (v != null) new Marker(v) else null
+
   implicit def sfxMarker2jfx(v: Marker): jfxir.Marker = if (v != null) v.delegate else null
 }
 

@@ -36,6 +36,11 @@ import scalafx.util.JavaConverters.*
 import scala.language.implicitConversions
 
 object TabStops {
+
+  /** Converts JavaFX `TabStops` to ScalaFX, found without an import. `null` is converted to `null`. */
+  implicit def jfxTabStops2sfx(v: jfxirm.TabStops): TabStops =
+    if (v != null) new TabStops(v) else null
+
   implicit def sfxTabStops2jfx(v: TabStops): jfxirm.TabStops = if (v != null) v.delegate else null
 
   /**
