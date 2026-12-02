@@ -11,7 +11,7 @@ and `CodeArea` from the JavaFX module `jfx.incubator.richtext`:
 Consequently, the API of ScalaFX Incubator may change in future releases too.
 
 ScalaFX Incubator is published as a separate artifact, `scalafx-incubator`, so the core `scalafx` artifact does not
-depend on JavaFX incubator modules. It is not included in `scalafx.Includes`, its implicit conversions need to be
+depend on JavaFX incubator modules. It is available for Scala 3 only. It is not included in `scalafx.Includes`, its implicit conversions need to be
 imported explicitly:
 
 ```scala
@@ -145,11 +145,11 @@ This is expected, it indicates that an incubator module is being used.
 
 ## More examples
 
-More complete examples are in the [scalafx-demos](../scalafx-demos) project, package `scalafx.incubator.richtext`:
+More complete examples are in the [scalafx-incubator-demos](../scalafx-incubator-demos) project, package `scalafx.incubator.richtext`:
 
-* [RichTextAreaDemo](../scalafx-demos/src/main/scala/scalafx/incubator/richtext/RichTextAreaDemo.scala) -
+* [RichTextAreaDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/RichTextAreaDemo.scala) -
   a simple rich text editor: character and paragraph styles, undo/redo, line numbers, caret position tracking.
-* [CodeAreaDemo](../scalafx-demos/src/main/scala/scalafx/incubator/richtext/CodeAreaDemo.scala) -
+* [CodeAreaDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/CodeAreaDemo.scala) -
   a code editor with Scala syntax highlighting implemented with a `SyntaxDecorator`.
-* [SimpleViewOnlyStyledModelDemo](../scalafx-demos/src/main/scala/scalafx/incubator/richtext/SimpleViewOnlyStyledModelDemo.scala) -
+* [SimpleViewOnlyStyledModelDemo](../scalafx-incubator-demos/src/main/scala/scalafx/incubator/richtext/SimpleViewOnlyStyledModelDemo.scala) -
   a read-only document with highlights, wavy underlines, bullets, tab stops, and embedded nodes.

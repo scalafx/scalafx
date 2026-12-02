@@ -31,13 +31,14 @@ The build works on Windows, macOS, and Linux.
 ```shell
 git clone https://github.com/scalafx/scalafx.git
 cd scalafx
-sbt compile           # compile with the default Scala version (3.3.8)
-sbt test              # run tests
-sbt +test             # run tests with all cross-built Scala versions
-sbt ++2.13.18 test    # run tests with a specific Scala version
-sbt +publishLocal     # publish all cross-built artifacts to the local repository
-sbt +publishM2        # publish all cross-built artifacts to the local Maven repository (~/.m2)
-sbt scalafxDemos/run  # choose and run one of the demos
+sbt compile                    # compile with the default Scala version (3.3.8)
+sbt test                       # run tests
+sbt +test                      # run tests with all cross-built Scala versions
+sbt ++2.13.18 test             # run tests with a specific Scala version
+sbt +publishLocal              # publish all cross-built artifacts to the local repository
+sbt +publishM2                 # publish all cross-built artifacts to the local Maven repository (~/.m2)
+sbt scalafxDemos/run           # choose and run one of the demos
+sbt scalafxIncubatorDemos/run  # choose and run one of the ScalaFX Incubator demos
 ```
 
 Tests run JavaFX in headless mode (`-Dglass.platform=headless`), so no display or Xvfb is needed, including on CI.
@@ -51,21 +52,24 @@ IntelliJ IDEA (with the Scala plugin) and VS Code (with Metals) can import the p
 
 ```
 .
-├── docs              images used in README.md
-├── notes             release notes for past releases
-├── project           SBT build setup and plugins
-├── scalafx           the ScalaFX library
-├── scalafx-incubator ScalaFX wrappers for JavaFX incubator modules, a separate artifact
-└── scalafx-demos     ScalaFX demo applications
+├── docs                     images used in README.md
+├── notes                    release notes for past releases
+├── project                  SBT build setup and plugins
+├── scalafx                  the ScalaFX library
+├── scalafx-incubator        ScalaFX wrappers for JavaFX incubator modules, Scala 3 only
+├── scalafx-demos            ScalaFX demo applications
+└── scalafx-incubator-demos  ScalaFX Incubator demo applications, Scala 3 only
 ```
 
-In `scalafx`, `scalafx-incubator`, and `scalafx-demos`, code shared by all Scala versions is in `src/*/scala`.
+In `scalafx` and `scalafx-demos`, code shared by all Scala versions is in `src/*/scala`.
 Code specific to one Scala version is in `src/*/scala-2.12`, `src/*/scala-2.13`, or `src/*/scala-3`.
+`scalafx-incubator` and `scalafx-incubator-demos` are Scala 3 only, their code is in `src/*/scala`.
 
 ## Coding Guidelines
 
 * **Cross-building** - the code must compile with Scala 3.3, 2.13, and 2.12. Shared sources use syntax accepted by all
-  three versions (the Scala 2 compilers are run with `-Xsource:3`).
+  three versions (the Scala 2 compilers are run with `-Xsource:3`). The exception is the Scala 3 only
+  `scalafx-incubator` and `scalafx-incubator-demos`.
 * **Formatting** - the code is formatted with [scalafmt](https://scalameta.org/scalafmt/) using `.scalafmt.conf`.
   Format the files you change, for instance with `sbt scalafmt` or in your IDE.
 * **License header** - every source file starts with the BSD license header. Copy it from an existing file when you

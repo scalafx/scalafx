@@ -79,7 +79,7 @@ lazy val scalafxProject = (project in file("."))
     publish / skip  := true
   )
   .settings(SigningCheck.settings) // `sbt checkSigning`, defined only here, so it runs once
-  .aggregate(scalafx, scalafxIncubator, scalafxDemos)
+  .aggregate(scalafx, scalafxIncubator, scalafxDemos, scalafxIncubatorDemos)
 
 // ScalaFX project
 lazy val scalafx = (project in file("scalafx")).settings(
@@ -89,10 +89,12 @@ lazy val scalafx = (project in file("scalafx")).settings(
 
 // ScalaFX Incubator project, wrappers for JavaFX incubator modules, like `jfx.incubator.richtext`.
 // Separate artifact, so the core ScalaFX does not depend on the JavaFX incubator modules.
+// Scala 3 only, its API is still evolving.
 lazy val scalafxIncubator = (project in file("scalafx-incubator")).settings(
   name        := "scalafx-incubator",
   description := "The ScalaFX wrappers for JavaFX incubator modules",
-  libraryDependencies ++= javafxIncubatorModules
+  libraryDependencies ++= (if (scalaBinaryVersion.value == "3") javafxIncubatorModules else Seq.empty),
+  scala3OnlySettings
 ).dependsOn(scalafx % "compile;test->test")
 
 // ScalaFX Demos project
@@ -105,7 +107,34 @@ lazy val scalafxDemos = (project in file("scalafx-demos")).settings(
   ),
   publishArtifact := false,
   publish / skip  := true
-).dependsOn(scalafx % "compile;test->test", scalafxIncubator)
+).dependsOn(scalafx % "compile;test->test")
+
+// ScalaFX Incubator Demos project, Scala 3 only, like ScalaFX Incubator
+lazy val scalafxIncubatorDemos = (project in file("scalafx-incubator-demos")).settings(
+  name               := "scalafx-incubator-demos",
+  description := "The ScalaFX Incubator demonstrations",
+  javaOptions ++= Seq(
+    "-Xmx512M",
+    "-Djavafx.verbose"
+  ),
+  publishArtifact := false,
+  publish / skip  := true,
+  scala3OnlySettings
+).dependsOn(scalafxIncubator)
+
+/**
+ * Settings for a Scala 3 only project. It stays in the cross build, so `+test` and `+publishSigned` work
+ * from the root project, but with Scala 2 it has no sources and is not published.
+ */
+lazy val scala3OnlySettings = Seq(
+  Compile / unmanagedSourceDirectories := {
+    if (scalaBinaryVersion.value == "3") (Compile / unmanagedSourceDirectories).value else Seq.empty
+  },
+  Test / unmanagedSourceDirectories := {
+    if (scalaBinaryVersion.value == "3") (Test / unmanagedSourceDirectories).value else Seq.empty
+  },
+  publish / skip := (publish / skip).value || scalaBinaryVersion.value != "3"
+)
 
 val Scala2_12 = "2.12.21"
 val Scala2_13 = "2.13.18"
@@ -175,7 +204,9 @@ lazy val scalafxSettings = Seq(
         Opts.doc.version(version.value) ++
           Seq(
             "-doc-root-content",
-            s"${baseDirectory.value}/src/main/scala-3/root-doc.md",
+            // Scala 3 only projects keep it with the rest of the sources, in `src/main/scala`
+            Seq("scala-3", "scala").map(d => baseDirectory.value / "src" / "main" / d / "root-doc.md")
+              .find(_.exists).getOrElse(sys.error("root-doc.md not found")).toString,
             s"-source-links:github://scalafx/scalafx/${versionTagDir(version.value)}",
             "-external-mappings:" + externalDocMappings(scalaVersion.value).mkString(","),
             "-doc-footer",
