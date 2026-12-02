@@ -2,7 +2,8 @@
 
 ScalaFX Incubator provides ScalaFX wrappers for JavaFX incubator modules. Currently, it supports
 [RichTextArea](https://openjfx.io/javadoc/27/jfx.incubator.richtext/jfx/incubator/scene/control/richtext/RichTextArea.html)
-and `CodeArea` from the JavaFX module `jfx.incubator.richtext`:
+and [CodeArea](https://openjfx.io/javadoc/27/jfx.incubator.richtext/jfx/incubator/scene/control/richtext/CodeArea.html)
+from the JavaFX module `jfx.incubator.richtext`:
 
 * `RichTextArea` - a control for visualizing and editing rich text that can be styled in a variety of ways.
 * `CodeArea` - an editable text component supporting styling of plain text, for instance, syntax highlighting.
@@ -16,6 +17,7 @@ Consequently, the API of ScalaFX Incubator may change in future releases too.
 
 ScalaFX Incubator is published as a separate artifact, `scalafx-incubator`, so the core `scalafx` artifact does not
 depend on JavaFX incubator modules. It is available for Scala 3 only.
+API documentation: [ScalaFX Incubator Scaladoc](https://javadoc.io/doc/org.scalafx/scalafx-incubator_3).
 
 ## What is wrapped
 
@@ -83,7 +85,6 @@ fork := true
 ```scala
 package hello
 
-import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.geometry.Insets
